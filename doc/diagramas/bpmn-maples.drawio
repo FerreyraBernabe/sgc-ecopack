@@ -1,0 +1,189 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="yYiLJ7hvKzj0JvK7ACOo">
+    <mxGraphModel grid="0" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tiFvifluajS6atpiM_-c-1" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=0;startSize=20;horizontalStack=0;html=1;" value="Produccion y comercializacion de maples" vertex="1">
+          <mxGeometry height="752" width="920" x="48" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-2" parent="tiFvifluajS6atpiM_-c-1" style="swimlane;startSize=20;horizontal=0;html=1;" value="Compras" vertex="1">
+          <mxGeometry height="120" width="900" x="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-6" parent="tiFvifluajS6atpiM_-c-2" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="44.5" width="44.5" x="44.25" y="34.5" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-11" parent="tiFvifluajS6atpiM_-c-2" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Materia prima recibida" vertex="1">
+          <mxGeometry height="30" width="77" x="28" y="79" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-16" parent="tiFvifluajS6atpiM_-c-2" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Corroborar estado de papel de recorte" vertex="1">
+          <mxGeometry height="80" width="120" x="121" y="16.75" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-66" edge="1" parent="tiFvifluajS6atpiM_-c-2" source="tiFvifluajS6atpiM_-c-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-3" parent="tiFvifluajS6atpiM_-c-1" style="swimlane;startSize=20;horizontal=0;html=1;" value="Producción" vertex="1">
+          <mxGeometry height="120" width="900" x="20" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-17" parent="tiFvifluajS6atpiM_-c-3" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Reprocesar pulpa defectuosa" vertex="1">
+          <mxGeometry height="80" width="120" x="641" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-18" parent="tiFvifluajS6atpiM_-c-3" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;" value="Mezclar agua y papel en pulper" vertex="1">
+          <mxGeometry height="80" width="120" x="121" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-19" parent="tiFvifluajS6atpiM_-c-3" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;" value="Moldear maples" vertex="1">
+          <mxGeometry height="80" width="120" x="298" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-20" parent="tiFvifluajS6atpiM_-c-3" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;" value="Secar maples en túnel termico" vertex="1">
+          <mxGeometry height="80" width="120" x="455" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-71" edge="1" parent="tiFvifluajS6atpiM_-c-3" source="tiFvifluajS6atpiM_-c-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-84" edge="1" parent="tiFvifluajS6atpiM_-c-3" source="tiFvifluajS6atpiM_-c-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.75;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-18">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="702.04" y="7.26" />
+              <mxPoint x="211" y="7.26" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-4" parent="tiFvifluajS6atpiM_-c-1" style="swimlane;startSize=20;horizontal=0;html=1;" value="Calidad" vertex="1">
+          <mxGeometry height="120" width="900" x="20" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-21" parent="tiFvifluajS6atpiM_-c-4" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Inspeccionar calidad de producto terminado" vertex="1">
+          <mxGeometry height="80" width="120" x="456" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-73" edge="1" parent="tiFvifluajS6atpiM_-c-4" source="tiFvifluajS6atpiM_-c-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;" target="tiFvifluajS6atpiM_-c-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-22" parent="tiFvifluajS6atpiM_-c-4" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;verticalAlign=top;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="676" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-69" edge="1" parent="tiFvifluajS6atpiM_-c-4" source="tiFvifluajS6atpiM_-c-63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;" target="tiFvifluajS6atpiM_-c-62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-63" parent="tiFvifluajS6atpiM_-c-4" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;verticalAlign=top;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="333" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-62" parent="tiFvifluajS6atpiM_-c-4" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Controlar peso en húmedo" vertex="1">
+          <mxGeometry height="80" width="120" x="121" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-89" parent="tiFvifluajS6atpiM_-c-4" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="¿Peso correcto&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;?&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="281" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-91" parent="tiFvifluajS6atpiM_-c-4" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Si" vertex="1">
+          <mxGeometry height="30" width="60" x="341" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-137" parent="tiFvifluajS6atpiM_-c-4" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="No" vertex="1">
+          <mxGeometry height="30" width="60" x="345" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-138" parent="tiFvifluajS6atpiM_-c-4" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Si" vertex="1">
+          <mxGeometry height="30" width="60" x="691" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-139" parent="tiFvifluajS6atpiM_-c-4" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="No" vertex="1">
+          <mxGeometry height="30" width="60" x="691" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-140" parent="tiFvifluajS6atpiM_-c-4" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="¿Calidad final OK?" vertex="1">
+          <mxGeometry height="30" width="60" x="610" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-46" parent="tiFvifluajS6atpiM_-c-1" style="swimlane;startSize=20;horizontal=0;html=1;" value="Logistica" vertex="1">
+          <mxGeometry height="152" width="900" x="20" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-147" edge="1" parent="tiFvifluajS6atpiM_-c-46" source="tiFvifluajS6atpiM_-c-47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;dashed=1;" target="tiFvifluajS6atpiM_-c-146">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-47" parent="tiFvifluajS6atpiM_-c-46" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Almacenar productos terminados" vertex="1">
+          <mxGeometry height="80" width="120" x="266" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-52" parent="tiFvifluajS6atpiM_-c-46" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Entregar producto al cliente" vertex="1">
+          <mxGeometry height="80" width="120" x="587" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-60" parent="tiFvifluajS6atpiM_-c-46" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Empacar maples" vertex="1">
+          <mxGeometry height="80" width="120" x="117" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-76" edge="1" parent="tiFvifluajS6atpiM_-c-46" source="tiFvifluajS6atpiM_-c-60" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-144" parent="tiFvifluajS6atpiM_-c-46" style="points=[[0.145,0.145,0],[0.5,0,0],[0.855,0.145,0],[1,0.5,0],[0.855,0.855,0],[0.5,1,0],[0.145,0.855,0],[0,0.5,0]];shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;verticalAlign=top;align=center;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=terminate2;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="746" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-145" edge="1" parent="tiFvifluajS6atpiM_-c-46" source="tiFvifluajS6atpiM_-c-52" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-144">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-146" parent="tiFvifluajS6atpiM_-c-46" style="shape=datastore;html=1;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top;" value="" vertex="1">
+          <mxGeometry height="34" width="29" x="415" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-148" parent="tiFvifluajS6atpiM_-c-46" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Pedido entregado" vertex="1">
+          <mxGeometry height="30" width="77" x="789" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-58" parent="tiFvifluajS6atpiM_-c-46" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Confirmar disponibilidad de stock" vertex="1">
+          <mxGeometry height="80" width="120" x="616" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-51" parent="tiFvifluajS6atpiM_-c-1" style="swimlane;startSize=20;horizontal=0;html=1;" value="Ventas" vertex="1">
+          <mxGeometry height="120" width="900" x="20" y="512" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-55" parent="tiFvifluajS6atpiM_-c-51" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Registrar pedido del cliente" vertex="1">
+          <mxGeometry height="80" width="120" x="266" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-54" parent="tiFvifluajS6atpiM_-c-1" style="swimlane;startSize=20;horizontal=0;html=1;" value="Administración" vertex="1">
+          <mxGeometry height="120" width="900" x="20" y="632" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-82" edge="1" parent="tiFvifluajS6atpiM_-c-54" source="tiFvifluajS6atpiM_-c-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="tiFvifluajS6atpiM_-c-59">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-15" parent="tiFvifluajS6atpiM_-c-54" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;" value="Emitir factura de venta" vertex="1">
+          <mxGeometry height="80" width="120" x="434" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-59" parent="tiFvifluajS6atpiM_-c-54" style="points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];shape=mxgraph.bpmn.task2;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;" value="Gestionar cobro de pedido" vertex="1">
+          <mxGeometry height="80" width="120" x="587" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-67" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-68" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="tiFvifluajS6atpiM_-c-62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-72" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-75" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-60">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="721" y="346.7" />
+              <mxPoint x="197" y="346.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-77" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-55">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-81" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="tiFvifluajS6atpiM_-c-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-83" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-52">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-88" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="tiFvifluajS6atpiM_-c-18">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="378" y="335.06" />
+              <mxPoint x="284.06" y="335.06" />
+              <mxPoint x="284.06" y="180.01" />
+            </Array>
+            <mxPoint x="305.08" y="332.75" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-90" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-142" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tiFvifluajS6atpiM_-c-78" edge="1" parent="tiFvifluajS6atpiM_-c-1" source="tiFvifluajS6atpiM_-c-55" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="tiFvifluajS6atpiM_-c-58">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
