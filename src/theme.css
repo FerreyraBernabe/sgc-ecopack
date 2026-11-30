@@ -1,0 +1,163 @@
+/* ============================================================================
+   ARCHIVO DE TEMA Y TIPOGRAFÍAS LOCALES — SGC ECOPACK S.A.
+   Editá estos valores en un solo lugar para ajustar colores, botones y fuentes.
+   ============================================================================ */
+
+/* // Fuentes locales: Ranade (Fontshare, archivos .woff2 en src/assets/fonts/ranade) */
+@font-face {
+  font-family: 'Ranade';
+  src: url('./assets/fonts/ranade/Ranade-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Ranade';
+  src: url('./assets/fonts/ranade/Ranade-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Ranade';
+  src: url('./assets/fonts/ranade/Ranade-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* // Fondos generales (cambiá --bg-page a #FFFFFF si preferís fondo blanco puro) */
+  --bg-page: #FCF5D2;
+  --bg-surface: #FFFDF4;
+  --bg-surface-alt: #F4EBC1;
+
+  /* // Títulos, subtítulos y párrafos (incluye cualquier texto <strong>) */
+  --ink-primary: #101B24;
+  --ink-secondary: #2B3A45;
+  --ink-muted: #556570;
+
+  /* // Verdes de identidad para banners, barra de navegación y destaques */
+  --green-brand: #97DE50;
+  --green-soft: #E3F4C8;
+  --green-border: #68AC27;
+
+  /* // Botones principales, botones activos y controles interactivos (en tonos de verde) */
+  --btn-bg: #97DE50;
+  --btn-bg-hover: #86CF3E;
+  --btn-text: #101B24;
+  --btn-active-bg: #357A29;
+  --btn-active-text: #FCF5D2;
+  --btn-secondary-bg: #DFF2C4;
+  --btn-secondary-hover: #CBE9A3;
+
+  /* // Líneas divisoras finas entre secciones, tablas y esquemas */
+  --border-hairline: rgba(16, 27, 36, 0.16);
+  --border-strong: #101B24;
+
+  /* // Estados semánticos para Auditoría (LV), Riesgos (GRIE) y Hallazgos (MAT) */
+  --ok-bg: #D7F0C2;
+  --ok-ink: #1B4E18;
+  --warn-bg: #F6DF9F;
+  --warn-ink: #634205;
+  --err-bg: #F2C4BE;
+  --err-ink: #721E18;
+
+  /* // Tipografías activas (se actualizan desde el selector de fuentes en pantalla) */
+  --font-display: 'Ranade', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+/* // Combinaciones disponibles en el selector de fuentes */
+html[data-font='ranade-manrope'] {
+  --font-display: 'Ranade', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+html[data-font='baskerville-manrope'] {
+  --font-display: 'Libre Baskerville', Georgia, serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+html[data-font='arvo-manrope'] {
+  --font-display: 'Arvo', Georgia, serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+html[data-font='manrope-only'] {
+  --font-display: 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+html[data-font='ranade-only'] {
+  --font-display: 'Ranade', system-ui, sans-serif;
+  --font-body: 'Ranade', system-ui, sans-serif;
+}
+
+/* // Estilos base del documento */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+}
+
+strong, b {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+/* // Clases reutilizables simples para no sobrecargar los componentes con Tailwind */
+.btn-green {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.btn-green:hover {
+  background-color: var(--btn-bg-hover);
+}
+
+.btn-green-active {
+  background-color: var(--btn-active-bg);
+  color: var(--btn-active-text);
+  border: 1px solid var(--btn-active-bg);
+  font-weight: 600;
+}
+
+.btn-green-soft {
+  background-color: var(--btn-secondary-bg);
+  color: var(--ink-primary);
+  border: 1px solid var(--green-border);
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+.btn-green-soft:hover {
+  background-color: var(--btn-secondary-hover);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--border-hairline);
+}
+.hairline-b {
+  border-bottom: 1px solid var(--border-hairline);
+}
+.hairline-all {
+  border: 1px solid var(--border-hairline);
+}
