@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, ClipboardList, FilePlus2, GitCommitHorizontal, Plus, Sparkles, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  CheckCircle2,
+  ClipboardList,
+  FilePlus2,
+  GitCommitHorizontal,
+  Plus,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import { ACTIONS_DOC_LINKS, DEMO_FINDING_PRESET, FINDING_FLOWS, FINDING_STATUSES } from '../data/actionsData.js';
 import { DOC_CODES as C, FINDING_CODE_PREFIX } from '../data/docCodes.js';
 import { FormattedText } from './InlineBadges.jsx';
@@ -21,12 +33,17 @@ export default function CorrectiveActionsSection({
   selectedCode,
   onSelectFinding,
   onUpdateFindingStatus,
+  onUpdateFindingVerification,
   onAddFinding,
+  onResetFindings,
   draftFromAudit,
   onClearDraft,
+  onOpenSupport,
 }) {
   // Modo de vista en la parte inferior: 'detalle' (ver ficha completa) | 'nuevo' (cargar nuevo hallazgo)
   const [viewMode, setViewMode] = useState('detalle');
+  // Aviso de regla ISO cuando se intenta cerrar sin verificar eficacia
+  const [closureWarning, setClosureWarning] = useState('');
 
   // Estado controlado del formulario REG-SGC-HALL-01 para altas en vivo (con flujo diferenciado NC / OBS / OPM)
   const [formState, setFormState] = useState(() => ({
@@ -53,9 +70,37 @@ export default function CorrectiveActionsSection({
     status: 'Pendiente',
   }));
 
-  // Si el usuario deriva un hallazgo desde la Lista de Verificación (Acto 4), abrimos el formulario prellenado
+  // Prellena el formulario cuando se deriva un hallazgo desde LV-SGC-AUDMH-01 o desde Hallazgos Operativos Externos
   useEffect(() => {
     if (!draftFromAudit) return;
+
+    if (draftFromAudit.isExternal) {
+      const nextType =
+        draftFromAudit.evaluationStatus === 'Evaluado: No Conforme'
+          ? 'No conformidad'
+          : draftFromAudit.evaluationStatus === 'Evaluado: OPM'
+            ? 'Oportunidad de mejora'
+            : 'Observación';
+      setFormState((prev) => ({
+        ...prev,
+        code: makeNextCode(nextType, findings),
+        detectionDate: draftFromAudit.date || prev.detectionDate,
+        area: draftFromAudit.area || 'Producción y mantenimiento',
+        detectedBy: draftFromAudit.reportedBy || 'Personal de planta',
+        origin: draftFromAudit.source || 'Reporte de operario en planta',
+        type: nextType,
+        requirement: 'ISO 9001:2015 (8.5.1 / 10.2)',
+        brief: `Reporte operativo ${draftFromAudit.id} en ${draftFromAudit.area}`,
+        description: draftFromAudit.description,
+        evidence: draftFromAudit.evidence,
+        impact: nextType === 'No conformidad' ? 3 : 2,
+        probability: 2,
+        status: 'En tratamiento',
+      }));
+      setViewMode('nuevo');
+      return;
+    }
+
     const isNC = draftFromAudit.result === 'NC' || draftFromAudit.result === 'No Conforme';
     const nextType = isNC
       ? 'No conformidad'
@@ -65,6 +110,8 @@ export default function CorrectiveActionsSection({
     setFormState((prev) => ({
       ...prev,
       code: makeNextCode(nextType, findings),
+      origin: 'Auditoría interna',
+      detectedBy: 'Auditor Interno',
       type: nextType,
       requirement: draftFromAudit.criteria,
       brief: `Desvío en ${draftFromAudit.stage} (ítem #${draftFromAudit.n})`,
@@ -80,6 +127,14 @@ export default function CorrectiveActionsSection({
   const activeFinding = findings.find((f) => f.code === selectedCode) || findings[0];
   const activeFlow = FINDING_FLOWS[activeFinding?.type] || FINDING_FLOWS['No conformidad'];
   const formFlow = FINDING_FLOWS[formState.type] || FINDING_FLOWS['No conformidad'];
+
+  // Métricas ejecutivas priorizando Verificación de Eficacia (FIIN-SGC-CEF-01)
+  const metrics = {
+    total: findings.length,
+    inTreatment: findings.filter((f) => f.status === 'En tratamiento' || f.status === 'Pendiente').length,
+    verifiedEffective: findings.filter((f) => f.efficacy === 'Eficaz').length,
+    pendingVerification: findings.filter((f) => f.efficacy !== 'Eficaz').length,
+  };
 
   // Cambia el tipo en el formulario y actualiza código sugerido si mantiene el prefijo estándar
   const handleTypeChange = (nextType) => {
@@ -137,11 +192,44 @@ export default function CorrectiveActionsSection({
     }));
   };
 
+  // Regla de negocio ISO 9001 ap. 10.2.1 d): no cerrar un hallazgo sin eficacia verificada
+  const handleSafeStatusChange = (finding, nextStatus) => {
+    if (nextStatus === 'Cerrado' && finding.efficacy !== 'Eficaz') {
+      setClosureWarning(
+        `No se puede cerrar ${finding.code} sin Verificación de Eficacia confirmada. Completá el bloque "Verificación de Eficacia" como Eficaz antes de cerrar.`
+      );
+      onSelectFinding(finding.code);
+      setViewMode('detalle');
+      return;
+    }
+    setClosureWarning('');
+    onUpdateFindingStatus(finding.code, nextStatus);
+  };
+
+  // Actualiza verificación de eficacia y sincroniza el estado del hallazgo
+  const handleVerificationChange = (code, patch) => {
+    setClosureWarning('');
+    const nextPatch = { ...patch };
+    if (patch.efficacy === 'No eficaz') {
+      nextPatch.status = 'En tratamiento';
+    } else if (patch.efficacy === 'Eficaz' && !activeFinding?.verificationDate) {
+      nextPatch.verificationDate = new Date().toISOString().slice(0, 10);
+    }
+    onUpdateFindingVerification(code, nextPatch);
+  };
+
   // Estilo semántico de badges de estado según MAT-SGC-RYSH-01
   const getStatusStyle = (status) => {
     if (status === 'Cerrado') return { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' };
     if (status === 'En verificación' || status === 'En tratamiento') return { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' };
     return { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' };
+  };
+
+  // Estilo semántico para el resultado de Verificación de Eficacia
+  const getEfficacyStyle = (eff) => {
+    if (eff === 'Eficaz') return { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' };
+    if (eff === 'No eficaz') return { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' };
+    return { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' };
   };
 
   // Estilo de criticidad I x P (1-2 Bajo, 3-4 Medio, 6-9 Alto)
@@ -221,12 +309,14 @@ export default function CorrectiveActionsSection({
       verificationMethod: formState.verificationMethod,
       verificationResponsible: 'Auditor interno independiente',
       plannedVerificationDate: formState.plannedVerificationDate,
-      verificationDate: '-',
+      verificationDate: '',
+      verificationEvidence: '',
       efficacy: 'Pendiente',
       sgcChanges: `Evaluar actualización de matriz ${C.RISKS}.`,
     };
     onAddFinding(newItem);
     onClearDraft();
+    setClosureWarning('');
     setViewMode('detalle');
   };
 
@@ -236,17 +326,20 @@ export default function CorrectiveActionsSection({
       ? {
           code: formState.code,
           type: formState.type,
+          origin: formState.origin,
           workflow: formFlow.shortTag,
           requirement: formState.requirement,
           criticality: Number(formState.impact) * Number(formState.probability),
           rootCause: formState.rootCause,
           actionsCount: formState.actions.filter((a) => a.action.trim()).length,
           status: formState.status,
+          efficacy: 'Pendiente',
           plannedVerificationDate: formState.plannedVerificationDate,
         }
       : {
           code: activeFinding.code,
           type: activeFinding.type,
+          origin: activeFinding.origin,
           workflow: activeFlow.shortTag,
           owner: activeFinding.owner,
           requirement: activeFinding.requirement,
@@ -254,14 +347,16 @@ export default function CorrectiveActionsSection({
           rootCause: activeFinding.rootCause,
           status: activeFinding.status,
           efficacy: activeFinding.efficacy,
+          verificationDate: activeFinding.verificationDate || null,
+          verificationEvidence: activeFinding.verificationEvidence || null,
         };
 
   return (
-    /* Acto 5 (Pilar Central 03): Acciones Correctivas y Seguimiento (ISO 9001 ap. 10.2 y 10.3) */
-    <section id="acciones" className="py-12 hairline-b">
+    /* Acto 5 (Pilar Central 03): Acciones Correctivas y Verificación de Eficacia (ISO 9001 ap. 10.2 y 10.3) */
+    <section id="acciones" className="py-10 hairline-b">
       {/* Banner superior destacado del Pilar 3 en verde de marca */}
       <div
-        className="p-5 sm:p-6 mb-8 border"
+        className="p-5 sm:p-6 mb-7 border"
         style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
@@ -275,22 +370,23 @@ export default function CorrectiveActionsSection({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="pill-code pill-on-brand text-xs">{C.FINDINGS_FORM}</span>
             <span className="pill-code pill-on-brand text-xs">{C.FINDINGS_MATRIX}</span>
+            <span className="pill-code pill-on-brand text-xs">{C.FIIN_CEF}</span>
           </div>
         </div>
-        <h2 className="text-3xl sm:text-4xl font-bold">Acciones Correctivas</h2>
-        <p className="text-sm sm:text-base mt-2 max-w-4xl">
-          Tratamiento diferenciado por tipo de hallazgo según <FormattedText text="ISO 9001, ap. 10.2" onBrand /> y{' '}
-          <FormattedText text="ap. 10.3" onBrand />: en una No Conformidad nunca se corrige sin analizar la{' '}
-          <strong>causa raíz</strong>; las Observaciones mitigan causas potenciales y las Oportunidades de Mejora evalúan viabilidad e impacto.
+        <h2 className="text-3xl sm:text-4xl font-bold">Acciones Correctivas y Verificación de Eficacia</h2>
+        <p className="text-sm mt-2 max-w-4xl">
+          Flujo diferenciado para <strong>NC</strong>, <strong>OBS</strong> y <strong>OPM</strong> bajo{' '}
+          <FormattedText text="ISO 9001, ap. 10.2" onBrand /> y <FormattedText text="ap. 10.3" onBrand />: ninguna acción
+          se cierra sin <strong>Verificación de Eficacia comprobada</strong> con evidencia objetiva para cerrar el ciclo PHVA.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3.5 flex flex-wrap gap-2">
           <a
             href={ACTIONS_DOC_LINKS.form}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
           >
-            <span>Abrir ficha {C.FINDINGS_FORM}</span>
+            <span>Ficha {C.FINDINGS_FORM}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
           <a
@@ -299,18 +395,53 @@ export default function CorrectiveActionsSection({
             rel="noopener noreferrer"
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
           >
-            <span>Abrir matriz {C.FINDINGS_MATRIX}</span>
+            <span>Matriz {C.FINDINGS_MATRIX}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
 
+      {/* Tablero ejecutivo de seguimiento y Verificación de Eficacia */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <div className="p-3.5 hairline-all" style={{ backgroundColor: 'var(--bg-surface)' }}>
+          <div className="font-display text-2xl font-bold tabular-nums">{metrics.total}</div>
+          <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>Hallazgos en matriz</div>
+        </div>
+        <div className="p-3.5 hairline-all" style={{ backgroundColor: 'var(--bg-surface)' }}>
+          <div className="font-display text-2xl font-bold tabular-nums" style={{ color: 'var(--warn-ink)' }}>
+            {metrics.inTreatment}
+          </div>
+          <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>En tratamiento / pendientes</div>
+        </div>
+        <div className="p-3.5 hairline-all" style={{ backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' }}>
+          <div className="font-display text-2xl font-bold tabular-nums">
+            {metrics.verifiedEffective} / {metrics.total}
+          </div>
+          <div className="text-xs font-semibold">Eficacia verificada</div>
+        </div>
+        <div className="p-3.5 hairline-all" style={{ backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' }}>
+          <div className="font-display text-2xl font-bold tabular-nums">{metrics.pendingVerification}</div>
+          <div className="text-xs font-semibold">Pendientes de verificación</div>
+        </div>
+      </div>
+
+      {closureWarning && (
+        <div
+          className="mb-5 p-3.5 border flex items-start gap-2.5 text-xs sm:text-sm"
+          style={{ backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)', borderColor: 'var(--err-ink)' }}
+          role="alert"
+        >
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{closureWarning}</span>
+        </div>
+      )}
+
       {/* Sub-bloque A: Matriz centralizada de hallazgos (MAT-SGC-RYSH-01) */}
-      <div className="mb-8 space-y-3">
+      <div className="mb-7 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <ClipboardList className="w-4 h-4" />
-            <h3 className="text-lg sm:text-xl font-bold flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-bold flex flex-wrap items-center gap-2">
               <span>Matriz de Hallazgos</span>
               <span className="pill-code text-xs">{C.FINDINGS_MATRIX}</span>
             </h3>
@@ -333,22 +464,31 @@ export default function CorrectiveActionsSection({
               }`}
             >
               <FilePlus2 className="w-3.5 h-3.5" />
-              <span>Registrar nuevo hallazgo</span>
+              <span>Registrar hallazgo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setClosureWarning('');
+                onResetFindings();
+              }}
+              className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1.5 text-xs cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Restaurar</span>
             </button>
           </div>
         </div>
 
-        {/* Tabla de seguimiento con selector de estado en vivo */}
         <div className="overflow-x-auto hairline-all" style={{ backgroundColor: 'var(--bg-surface)' }}>
           <table className="w-full text-xs sm:text-sm text-left border-collapse">
             <thead>
               <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
                 <th className="py-2.5 px-3 font-bold">Código</th>
-                <th className="py-2.5 px-3 font-bold">Tipo</th>
-                <th className="py-2.5 px-3 font-bold min-w-[230px]">Descripción breve</th>
-                <th className="py-2.5 px-3 font-bold">Responsable</th>
+                <th className="py-2.5 px-3 font-bold">Tipo / Origen</th>
+                <th className="py-2.5 px-3 font-bold min-w-[210px]">Descripción breve</th>
                 <th className="py-2.5 px-3 font-bold">Criticidad</th>
-                <th className="py-2.5 px-3 font-bold">Fechas clave</th>
+                <th className="py-2.5 px-3 font-bold">Verif. Eficacia</th>
                 <th className="py-2.5 px-3 font-bold">Estado</th>
                 <th className="py-2.5 px-3 font-bold text-right">Ficha</th>
               </tr>
@@ -369,31 +509,32 @@ export default function CorrectiveActionsSection({
                     </td>
                     <td className="py-2.5 px-3 align-top whitespace-nowrap">
                       <span className="font-bold">{flowTag}</span>
-                      <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{f.type}</div>
+                      <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{f.origin}</div>
                     </td>
                     <td className="py-2.5 px-3 align-top">
                       <div className="font-semibold">{f.brief}</div>
-                      <div className="text-xs mt-1" style={{ color: 'var(--ink-muted)' }}>
+                      <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>
                         <FormattedText text={f.requirement} />
                       </div>
-                    </td>
-                    <td className="py-2.5 px-3 text-xs align-top" style={{ color: 'var(--ink-secondary)' }}>
-                      {f.owner || f.rcaResponsible}
                     </td>
                     <td className="py-2.5 px-3 align-top whitespace-nowrap">
                       <span className="px-2 py-0.5 text-xs font-bold" style={crit.style}>
                         {crit.text}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-xs align-top whitespace-nowrap">
-                      <div>Detectado: {f.detectionDate}</div>
-                      <div style={{ color: 'var(--ink-muted)' }}>Verificación: {f.plannedVerificationDate}</div>
+                    <td className="py-2.5 px-3 align-top whitespace-nowrap">
+                      <span className="inline-block px-2 py-0.5 text-xs font-bold" style={getEfficacyStyle(f.efficacy)}>
+                        {f.efficacy}
+                      </span>
+                      <div className="text-[11px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
+                        Seg.: {f.verificationDate || f.plannedVerificationDate}
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 align-top">
                       <select
                         aria-label={`Estado de ${f.code}`}
                         value={f.status}
-                        onChange={(e) => onUpdateFindingStatus(f.code, e.target.value)}
+                        onChange={(e) => handleSafeStatusChange(f, e.target.value)}
                         className="px-2 py-1 text-xs font-bold border cursor-pointer"
                         style={{ ...getStatusStyle(f.status), borderColor: 'var(--border-strong)' }}
                       >
@@ -426,7 +567,7 @@ export default function CorrectiveActionsSection({
         </div>
       </div>
 
-      {/* Sub-bloque B: Visor detallado adaptado al flujo NC / OBS / OPM */}
+      {/* Sub-bloque B: Visor detallado con jerarquización de Verificación de Eficacia */}
       {viewMode === 'detalle' && activeFinding && (
         <div className="p-5 sm:p-6 hairline-all space-y-6" style={{ backgroundColor: 'var(--bg-surface)' }}>
           {/* Cabecera del caso seleccionado */}
@@ -438,47 +579,53 @@ export default function CorrectiveActionsSection({
                 <span className="pill-code">{C.FINDINGS_FORM}</span>
                 <span className="pill-norm">{activeFlow.isoRef}</span>
               </div>
-              <h3 className="text-2xl font-bold mt-1">{activeFinding.brief}</h3>
+              <h3 className="text-xl sm:text-2xl font-bold mt-1">{activeFinding.brief}</h3>
               <p className="text-xs sm:text-sm mt-1 flex flex-wrap items-center gap-x-4 gap-y-1" style={{ color: 'var(--ink-secondary)' }}>
                 <span><strong>Tipo:</strong> {activeFinding.type} ({activeFlow.shortTag})</span>
-                <span><strong>Requisito:</strong> <FormattedText text={activeFinding.requirement} /></span>
+                <span><strong>Origen:</strong> {activeFinding.origin}</span>
                 <span><strong>Responsable:</strong> {activeFinding.owner || activeFinding.rcaResponsible}</span>
               </p>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
+              <span className="px-2.5 py-1 text-xs font-bold" style={getEfficacyStyle(activeFinding.efficacy)}>
+                Eficacia: {activeFinding.efficacy}
+              </span>
               <span className="px-2.5 py-1 text-xs font-bold" style={getStatusStyle(activeFinding.status)}>
                 Estado: {activeFinding.status}
-              </span>
-              <span className="px-2.5 py-1 text-xs font-bold" style={getCritLabel(activeFinding.impact * activeFinding.probability).style}>
-                I({activeFinding.impact}) × P({activeFinding.probability}) = {activeFinding.impact * activeFinding.probability}
               </span>
             </div>
           </div>
 
-          {/* Banda de flujo diferenciado según tipo (NC / OBS / OPM) */}
+          {/* Banda de flujo diferenciado destacando Paso 4: Verificación de Eficacia */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-            {activeFlow.steps.map((label, i) => (
-              <div
-                key={label}
-                className="p-2.5 hairline-all flex items-center gap-2"
-                style={{ backgroundColor: 'var(--bg-page)' }}
-              >
-                <span
-                  className="w-5 h-5 shrink-0 inline-flex items-center justify-center font-mono font-bold text-[11px]"
-                  style={{ backgroundColor: 'var(--green-brand)', color: 'var(--ink-primary)' }}
+            {activeFlow.steps.map((label, i) => {
+              const isVerifyStep = i === 3;
+              return (
+                <div
+                  key={label}
+                  className="p-2.5 border flex items-center gap-2"
+                  style={{
+                    backgroundColor: isVerifyStep ? 'var(--green-soft)' : 'var(--bg-page)',
+                    borderColor: isVerifyStep ? 'var(--green-border)' : 'var(--border-hairline)',
+                  }}
                 >
-                  {i + 1}
-                </span>
-                <span className="font-semibold leading-tight">{label}</span>
-              </div>
-            ))}
+                  <span
+                    className="w-5 h-5 shrink-0 inline-flex items-center justify-center font-mono font-bold text-[11px]"
+                    style={{ backgroundColor: 'var(--green-brand)', color: 'var(--ink-primary)' }}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="font-bold leading-tight">{label}</span>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Bloques 1 y 2: Identificación, Contención / Situación y Análisis (5 Porqués / Causa potencial / Viabilidad) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Bloques 1 y 2: Identificación, Contención y Causa Raíz (5 Porqués completos) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div>
-                <h4 className="text-sm font-bold uppercase tracking-wider mb-1">1. Descripción y evidencia</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider mb-1">1. Descripción y evidencia</h4>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>{activeFinding.description}</p>
                 <p className="text-xs mt-1.5" style={{ color: 'var(--ink-muted)' }}>
                   <strong>Evidencia:</strong> <FormattedText text={activeFinding.evidence} />
@@ -486,17 +633,17 @@ export default function CorrectiveActionsSection({
               </div>
 
               <div className="pt-3 hairline-t">
-                <h4 className="text-sm font-bold uppercase tracking-wider mb-1">{activeFlow.containmentTitle}</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider mb-1">{activeFlow.containmentTitle}</h4>
                 <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>{activeFinding.immediateAction}</p>
                 <p className="text-xs mt-1 flex flex-wrap gap-x-4 gap-y-1" style={{ color: 'var(--ink-muted)' }}>
                   <span><strong>Responsable:</strong> {activeFinding.immediateResponsible}</span>
-                  <span><strong>Fecha prevista:</strong> {activeFinding.immediateDate}</span>
+                  <span><strong>Fecha:</strong> {activeFinding.immediateDate}</span>
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3 lg:pl-8 lg:border-l" style={{ borderColor: 'var(--border-hairline)' }}>
-              <h4 className="text-sm font-bold uppercase tracking-wider">
+            <div className="space-y-3 lg:pl-6 lg:border-l" style={{ borderColor: 'var(--border-hairline)' }}>
+              <h4 className="text-xs font-bold uppercase tracking-wider">
                 {activeFlow.analysisTitle} ({activeFinding.rcaMethod})
               </h4>
               <ol className="space-y-1.5 text-xs sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
@@ -507,18 +654,15 @@ export default function CorrectiveActionsSection({
                 ))}
               </ol>
               <div className="p-3 border" style={{ backgroundColor: 'var(--green-soft)', borderColor: 'var(--green-border)' }}>
-                <p className="text-xs font-bold uppercase">{activeFlow.causeBoxLabel}</p>
+                <p className="text-[11px] font-bold uppercase">{activeFlow.causeBoxLabel}</p>
                 <p className="text-sm font-semibold mt-0.5">{activeFinding.rootCause}</p>
               </div>
-              <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                <strong>Extensión potencial:</strong> <FormattedText text={activeFinding.similarProcesses} />
-              </p>
             </div>
           </div>
 
           {/* Bloque 3: Tabla del Plan de Acción */}
           <div className="pt-4 hairline-t space-y-2">
-            <h4 className="text-sm font-bold uppercase tracking-wider">{activeFlow.actionPlanTitle}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider">{activeFlow.actionPlanTitle}</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-xs sm:text-sm text-left border-collapse">
                 <thead>
@@ -545,36 +689,152 @@ export default function CorrectiveActionsSection({
             </div>
           </div>
 
-          {/* Bloques 4 y 5: Verificación de eficacia, actualización de riesgos y payload JSON */}
-          <div className="pt-4 hairline-t grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 space-y-2 text-sm">
-              <h4 className="text-sm font-bold uppercase tracking-wider">{activeFlow.verifyTitle}</h4>
-              <p style={{ color: 'var(--ink-secondary)' }}>
-                <strong>Criterio:</strong> {activeFinding.verificationMethod}
-              </p>
-              <p className="text-xs flex flex-wrap gap-x-4 gap-y-1" style={{ color: 'var(--ink-muted)' }}>
-                <span><strong>Verificador:</strong> {activeFinding.verificationResponsible}</span>
-                <span><strong>Fecha prevista:</strong> {activeFinding.plannedVerificationDate}</span>
-                <span><strong>Eficacia:</strong> {activeFinding.efficacy}</span>
-              </p>
-              <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                <strong>Cambios al SGC:</strong> <FormattedText text={activeFinding.sgcChanges} />
-              </p>
+          {/* BLOQUE JERARQUIZADO: PASO 4 — VERIFICACIÓN DE EFICACIA Y CIERRE DEL CICLO PHVA */}
+          <div
+            className="p-5 border-2 space-y-4"
+            style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--green-border)' }}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-3 hairline-b">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold uppercase"
+                    style={{ backgroundColor: 'var(--green-brand)', color: 'var(--ink-primary)' }}
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Etapa Crítica: Verificación de Eficacia</span>
+                  </span>
+                  <span className="pill-norm text-xs">ISO 9001:2015, ap. 10.2.1 d y 10.2.2</span>
+                </div>
+                <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                  Puerta de cierre del Ciclo PHVA (Actuar → Planificar): valida que la causa raíz fue eliminada antes de cerrar el hallazgo y actualizar riesgos.
+                </p>
+              </div>
+              <span className="px-3 py-1 text-xs font-bold uppercase" style={getEfficacyStyle(activeFinding.efficacy)}>
+                {activeFinding.efficacy === 'Eficaz'
+                  ? 'Eficacia verificada'
+                  : activeFinding.efficacy === 'No eficaz'
+                    ? 'No eficaz (reabrir tratamiento)'
+                    : 'Verificación pendiente'}
+              </span>
             </div>
 
-            {/* Vista previa JSON preparada para la futura API REST */}
-            <div className="lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--ink-muted)' }}>
-                Contrato JSON para futura API
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+              <label className="space-y-1 block">
+                <span className="text-xs font-bold uppercase block">Resultado de eficacia</span>
+                <select
+                  aria-label="Resultado de verificación de eficacia"
+                  value={activeFinding.efficacy}
+                  onChange={(e) =>
+                    handleVerificationChange(activeFinding.code, { efficacy: e.target.value })
+                  }
+                  className="w-full px-2.5 py-1.5 border font-bold cursor-pointer"
+                  style={{ ...getEfficacyStyle(activeFinding.efficacy), borderColor: 'var(--border-strong)' }}
+                >
+                  <option value="Pendiente">Pendiente de verificación</option>
+                  <option value="Eficaz">Eficaz (habilita cierre)</option>
+                  <option value="No eficaz">No eficaz (volver a tratamiento)</option>
+                </select>
+              </label>
+
+              <label className="space-y-1 block">
+                <span className="text-xs font-bold uppercase block">Fecha de seguimiento efectiva</span>
+                <input
+                  type="date"
+                  aria-label="Fecha efectiva de verificación"
+                  value={activeFinding.verificationDate || ''}
+                  onChange={(e) =>
+                    handleVerificationChange(activeFinding.code, { verificationDate: e.target.value })
+                  }
+                  className="w-full px-2.5 py-1.5 border font-mono"
+                  style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                />
+                <span className="text-[11px] block" style={{ color: 'var(--ink-muted)' }}>
+                  Prevista: {activeFinding.plannedVerificationDate} — Verificador: {activeFinding.verificationResponsible}
+                </span>
+              </label>
+
+              <div className="space-y-1">
+                <span className="text-xs font-bold uppercase block">Estado de cierre</span>
+                {activeFinding.status === 'Cerrado' ? (
+                  <div className="p-2 border text-xs font-bold inline-flex items-center gap-1.5" style={{ backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)', borderColor: 'var(--border-strong)' }}>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Hallazgo cerrado con eficacia</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={activeFinding.efficacy !== 'Eficaz'}
+                    onClick={() => handleSafeStatusChange(activeFinding, 'Cerrado')}
+                    className="btn-green w-full px-3 py-1.5 text-xs cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    {activeFinding.efficacy === 'Eficaz'
+                      ? 'Confirmar y cerrar hallazgo'
+                      : 'Requiere marcar Eficaz para cerrar'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <label className="space-y-1 block">
+                <span className="text-xs font-bold uppercase block">Método y criterio de verificación</span>
+                <textarea
+                  rows={2}
+                  value={activeFinding.verificationMethod}
+                  onChange={(e) =>
+                    handleVerificationChange(activeFinding.code, { verificationMethod: e.target.value })
+                  }
+                  className="w-full px-2.5 py-1.5 border"
+                  style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                />
+              </label>
+
+              <label className="space-y-1 block">
+                <span className="text-xs font-bold uppercase block">Evidencia objetiva de verificación</span>
+                <textarea
+                  rows={2}
+                  placeholder="Ej. Revisión de 10 turnos sin desvíos, registros firmados en repositorio y entrevista a operadores..."
+                  value={activeFinding.verificationEvidence || ''}
+                  onChange={(e) =>
+                    handleVerificationChange(activeFinding.code, { verificationEvidence: e.target.value })
+                  }
+                  className="w-full px-2.5 py-1.5 border"
+                  style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                />
+              </label>
+            </div>
+
+            <div className="pt-2 hairline-t flex flex-wrap items-center justify-between gap-2 text-xs" style={{ color: 'var(--ink-secondary)' }}>
+              <p>
+                <strong>Retroalimentación PHVA / Cambios al SGC:</strong>{' '}
+                <FormattedText text={activeFinding.sgcChanges} />
               </p>
-              <pre
-                className="p-3 text-xs font-mono overflow-x-auto border"
-                style={{ backgroundColor: 'var(--code-bg)', color: 'var(--code-ink)', borderColor: 'var(--border-strong)' }}
-              >
-                {JSON.stringify(apiPreviewPayload, null, 2)}
-              </pre>
+              {onOpenSupport && (
+                <button
+                  type="button"
+                  onClick={() => onOpenSupport('riesgos')}
+                  className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer shrink-0"
+                >
+                  <span>Actualizar {C.RISKS}</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </button>
+              )}
             </div>
           </div>
+
+          {/* Contrato JSON plegable para no sobrecargar visualmente la ficha */}
+          <details className="pt-2">
+            <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+              Ver contrato JSON para futura API REST
+            </summary>
+            <pre
+              className="mt-2 p-3 text-xs font-mono overflow-x-auto border"
+              style={{ backgroundColor: 'var(--code-bg)', color: 'var(--code-ink)', borderColor: 'var(--border-strong)' }}
+            >
+              {JSON.stringify(apiPreviewPayload, null, 2)}
+            </pre>
+          </details>
         </div>
       )}
 
@@ -591,7 +851,13 @@ export default function CorrectiveActionsSection({
               <span className="pill-norm text-xs">{formFlow.isoRef}</span>
               {draftFromAudit && (
                 <span className="px-2 py-0.5 text-xs font-bold inline-flex flex-wrap items-center gap-1.5" style={{ backgroundColor: 'var(--green-soft)' }}>
-                  <FormattedText text={`Precargado desde ${C.AUDIT_CHECKLIST} ítem #${draftFromAudit.n}`} />
+                  <FormattedText
+                    text={
+                      draftFromAudit.isExternal
+                        ? `Precargado desde reporte operativo ${draftFromAudit.id}`
+                        : `Precargado desde ${C.AUDIT_CHECKLIST} ítem #${draftFromAudit.n}`
+                    }
+                  />
                 </span>
               )}
             </div>
@@ -605,7 +871,6 @@ export default function CorrectiveActionsSection({
             </button>
           </div>
 
-          {/* Flujo visual del tipo seleccionado */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
             {formFlow.steps.map((step, i) => (
               <div key={step} className="p-2 hairline-all flex items-center gap-2" style={{ backgroundColor: 'var(--bg-page)' }}>
@@ -749,7 +1014,6 @@ export default function CorrectiveActionsSection({
             </div>
           </div>
 
-          {/* Plan multi-acción dinámico */}
           <div className="space-y-2.5 pt-3 hairline-t">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-bold uppercase">{formFlow.actionPlanTitle}</label>
@@ -801,6 +1065,29 @@ export default function CorrectiveActionsSection({
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 hairline-t text-sm">
+            <div>
+              <label className="block text-xs font-bold uppercase mb-1">Método de verificación de eficacia</label>
+              <input
+                type="text"
+                value={formState.verificationMethod}
+                onChange={(e) => setFormState({ ...formState, verificationMethod: e.target.value })}
+                className="w-full px-2.5 py-1.5 border"
+                style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-page)' }}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase mb-1">Fecha prevista de verificación</label>
+              <input
+                type="date"
+                value={formState.plannedVerificationDate}
+                onChange={(e) => setFormState({ ...formState, plannedVerificationDate: e.target.value })}
+                className="w-full px-2.5 py-1.5 border"
+                style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-page)' }}
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">

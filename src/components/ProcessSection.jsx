@@ -4,8 +4,10 @@ import { PROCESS_HEADER, PROCESS_STAGES, PROCESS_SUBPROCESS } from '../data/proc
 import { FormattedText } from './InlineBadges.jsx';
 
 export default function ProcessSection({ onOpenSupport }) {
-  // Estado para seleccionar la etapa activa del flujo de 7 pasos
+  // Etapa activa del flujo SVG de 7 pasos
   const [selectedStep, setSelectedStep] = useState(4);
+  // Pestaña activa de herramientas interactivas para desaturar el scroll vertical
+  const [toolTab, setToolTab] = useState('simulador');
   // Estado para la calculadora de dosificación 50 / 30 / 20
   const [batchKg, setBatchKg] = useState(200);
   // Estados para el simulador de decisión de calidad y reproceso
@@ -21,7 +23,7 @@ export default function ProcessSection({ onOpenSupport }) {
   const kraftKg = (safeKg * 0.5).toFixed(1);
   const newsKg = (safeKg * 0.3).toFixed(1);
   const magKg = (safeKg * 0.2).toFixed(1);
-  const estimatedUnits = Math.round(safeKg / 0.1); // 100 g seco por maple
+  const estimatedUnits = Math.round(safeKg / 0.1);
   const estimatedPallets = (estimatedUnits / 3200).toFixed(2);
 
   // Lógica del simulador de disposición según PROD-PYM-PMH-01 (Etapas 4 y 6)
@@ -30,27 +32,27 @@ export default function ProcessSection({ onOpenSupport }) {
       return {
         status: 'warn',
         badge: 'REPROCESO EN ETAPA 2 (PRE-HORNO)',
-        detail: `Peso húmedo de ${wetGrams} g distinto de 250 g. Se retira antes del secado para no gastar gas natural y vuelve a la cuba de pulpado.`,
+        detail: `Peso húmedo de ${wetGrams} g ≠ 250 g. Se retira antes del secado para no gastar gas natural y vuelve a cuba de pulpado.`,
       };
     }
     if (hasDefects || Number(dryGrams) < 95 || Number(dryGrams) > 105) {
       return {
         status: 'err',
         badge: 'DESCARTE REUTILIZABLE → ETAPA 2 (PULPADO)',
-        detail: `Peso seco (${dryGrams} g, rango 95–105 g) o integridad (agujeros/quemaduras/dimensión ≠ 30×30 cm) fuera de estándar. Reingresa como materia prima a la cuba (scrap cero).`,
+        detail: `Peso seco (${dryGrams} g, estándar 95–105 g) o integridad fuera de tolerancia. Reingresa a la cuba de pulpado (scrap cero).`,
       };
     }
     if (hasHumidity) {
       return {
         status: 'warn',
         badge: 'REINGRESO A HORNO → ETAPA 5 (SECADO)',
-        detail: 'El maple cumple peso y forma, pero presenta humedad residual. Vuelve al horno junto con otra tanda.',
+        detail: 'Cumple peso y dimensiones, pero presenta humedad residual. Vuelve al horno junto con otra tanda.',
       };
     }
     return {
       status: 'ok',
       badge: 'CONFORME → PRENSADO, ATADO (100 u) Y PALLET (3.200 u)',
-      detail: 'Cumple 250 g húmedo, 30×30 cm, 100 g ± 5 g seco y sin defectos. Pasa a prensa, atado con cúter de seguridad y almacenamiento.',
+      detail: 'Cumple 250 g húmedo, 30×30 cm y 100 g ± 5 g seco sin defectos. Pasa a prensa, atado y depósito.',
     };
   };
 
@@ -58,10 +60,10 @@ export default function ProcessSection({ onOpenSupport }) {
 
   return (
     /* Acto 3 (Pilar Central 01): Proceso y Procedimiento de Producción de Maples de Huevo */
-    <section id="proceso" className="py-12 hairline-b">
-      {/* Encabezado destacado del Pilar 1 con banner verde */}
+    <section id="proceso" className="py-10 hairline-b">
+      {/* Encabezado compacto del Pilar 1 */}
       <div
-        className="p-5 sm:p-6 mb-8 border"
+        className="p-5 sm:p-6 mb-7 border"
         style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
@@ -78,17 +80,19 @@ export default function ProcessSection({ onOpenSupport }) {
           </div>
         </div>
         <h2 className="text-3xl sm:text-4xl font-bold">{PROCESS_HEADER.name}</h2>
-        <p className="text-sm sm:text-base mt-2 max-w-4xl" style={{ color: 'var(--ink-primary)' }}>
-          {PROCESS_HEADER.scope}
+        <p className="text-sm mt-2 max-w-4xl" style={{ color: 'var(--ink-primary)' }}>
+          7 etapas estandarizadas con fórmula <strong>50/30/20</strong>, dos puntos críticos cuantitativos (
+          <strong>250 g húmedo</strong> y <strong>100 g ± 5 g seco</strong>) y reproceso integral hasta pallets de{' '}
+          <strong>3.200 unidades</strong>.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3.5 flex flex-wrap gap-2">
           <a
             href={PROCESS_HEADER.links.bpmnProcess}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
           >
-            <span>BPMN Proceso (Drive)</span>
+            <span>BPMN Proceso</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
           <a
@@ -113,17 +117,14 @@ export default function ProcessSection({ onOpenSupport }) {
       </div>
 
       {/* Sub-bloque A: Diagrama interactivo de las 7 etapas con bucles de reproceso */}
-      <div className="mb-10">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 className="text-lg sm:text-xl font-bold">
-            Flujo de 7 etapas
-          </h3>
+      <div className="mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 className="text-lg font-bold">Flujo de 7 etapas</h3>
           <span className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
-            Hacé clic en cualquier etapa para inspeccionar su estándar
+            Hacé clic en una etapa para ver su estándar operativo
           </span>
         </div>
 
-        {/* Esquema SVG horizontal responsivo de las 7 etapas y sus 2 lazos de retorno */}
         <div className="overflow-x-auto pb-2">
           <svg
             viewBox="0 0 1000 245"
@@ -143,7 +144,6 @@ export default function ProcessSection({ onOpenSupport }) {
               </marker>
             </defs>
 
-            {/* Flechas principales entre etapas 1 -> 7 */}
             {[0, 1, 2, 3, 4, 5].map((idx) => {
               const xStart = 12 + idx * 140 + 122;
               const xEnd = 12 + (idx + 1) * 140 - 2;
@@ -161,7 +161,6 @@ export default function ProcessSection({ onOpenSupport }) {
               );
             })}
 
-            {/* Bucle de retorno 1: Etapa 4 (peso ≠ 250g) vuelve a Etapa 2 (Pulpado) */}
             <path
               d="M 493 98 L 493 142 L 221 142 L 221 101"
               fill="none"
@@ -174,7 +173,6 @@ export default function ProcessSection({ onOpenSupport }) {
               Peso ≠ 250 g → Reproceso en Cuba (Etapa 2)
             </text>
 
-            {/* Bucle de retorno 2a: Etapa 6 (humedad residual) vuelve a Etapa 5 (Horno) */}
             <path
               d="M 762 98 L 762 142 L 633 142 L 633 101"
               fill="none"
@@ -187,7 +185,6 @@ export default function ProcessSection({ onOpenSupport }) {
               Humedad → Vuelve a Horno
             </text>
 
-            {/* Bucle de retorno 2b: Etapa 6 (peso/dimensión/agujeros) vuelve a Etapa 2 (Pulpado) */}
             <path
               d="M 786 98 L 786 205 L 198 205 L 198 101"
               fill="none"
@@ -199,7 +196,6 @@ export default function ProcessSection({ onOpenSupport }) {
               Falla peso seco (100 g ± 5 g), medida (30×30 cm) o integridad → Vuelve a Pulpado (Etapa 2)
             </text>
 
-            {/* Nodos de las 7 etapas */}
             {PROCESS_STAGES.map((stage, idx) => {
               const x = 12 + idx * 140;
               const isSelected = stage.step === selectedStep;
@@ -208,11 +204,7 @@ export default function ProcessSection({ onOpenSupport }) {
               const subColor = isSelected ? 'var(--btn-text)' : 'var(--ink-muted)';
               const strokeWidth = isSelected ? 2.5 : stage.critical ? 2 : 1.2;
               return (
-                <g
-                  key={stage.step}
-                  onClick={() => setSelectedStep(stage.step)}
-                  className="cursor-pointer"
-                >
+                <g key={stage.step} onClick={() => setSelectedStep(stage.step)} className="cursor-pointer">
                   <rect
                     x={x}
                     y={22}
@@ -240,13 +232,12 @@ export default function ProcessSection({ onOpenSupport }) {
           </svg>
         </div>
 
-        {/* Panel de detalle técnico de la etapa seleccionada */}
+        {/* Panel de detalle ejecutivo de la etapa seleccionada */}
         <div
-          className="mt-4 p-5 hairline-all grid grid-cols-1 lg:grid-cols-12 gap-6"
+          className="mt-3 p-4 sm:p-5 hairline-all grid grid-cols-1 lg:grid-cols-12 gap-5"
           style={{ backgroundColor: 'var(--bg-surface)' }}
         >
-          {/* Título, descripción y alerta de reproceso de la etapa activa */}
-          <div className="lg:col-span-7 space-y-2.5">
+          <div className="lg:col-span-7 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="px-2 py-0.5 text-xs font-bold uppercase"
@@ -263,270 +254,279 @@ export default function ProcessSection({ onOpenSupport }) {
                 </span>
               )}
             </div>
-            <h4 className="text-xl font-bold">{activeStage.title}</h4>
-            <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+            <h4 className="text-lg sm:text-xl font-bold">{activeStage.title}</h4>
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
               <FormattedText text={activeStage.description} />
             </p>
             {activeStage.reworkTarget && (
-              <p className="text-xs sm:text-sm font-semibold pt-1" style={{ color: 'var(--err-ink)' }}>
+              <p className="text-xs font-semibold pt-1" style={{ color: 'var(--err-ink)' }}>
                 ↳ Lazo de control: <FormattedText text={activeStage.reworkTarget} />
               </p>
             )}
           </div>
 
-          {/* Ficha técnica lateral de la etapa (responsable, equipo, frecuencia y criterio) */}
-          <dl className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 text-sm pt-2 lg:pt-0 lg:pl-6 lg:border-l" style={{ borderColor: 'var(--border-hairline)' }}>
+          <dl className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs sm:text-sm pt-2 lg:pt-0 lg:pl-5 lg:border-l" style={{ borderColor: 'var(--border-hairline)' }}>
             <div>
-              <dt className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Responsable</dt>
+              <dt className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Responsable</dt>
               <dd className="font-semibold">{activeStage.responsible}</dd>
             </div>
             <div>
-              <dt className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Medio / Equipo</dt>
-              <dd><FormattedText text={activeStage.equipment} /></dd>
-            </div>
-            <div>
-              <dt className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Frecuencia / Plazo</dt>
+              <dt className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Frecuencia</dt>
               <dd>{activeStage.timing}</dd>
             </div>
-            <div>
-              <dt className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Criterio de aceptación</dt>
+            <div className="col-span-2">
+              <dt className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Medio / Equipo</dt>
+              <dd><FormattedText text={activeStage.equipment} /></dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Criterio de aceptación</dt>
               <dd className="font-semibold">{activeStage.acceptance}</dd>
             </div>
           </dl>
         </div>
       </div>
 
-      {/* Sub-bloque B: Dos herramientas interactivas en vivo (Calculadora 50/30/20 + Simulador de Inspección) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 py-8 hairline-t hairline-b">
-        {/* Herramienta 1: Calculadora de dosificación de bache 50 / 30 / 20 */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Calculator className="w-4 h-4" />
-            <h3 className="text-lg font-bold">Calculadora de mezcla (50/30/20)</h3>
-          </div>
-          <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
-            Ingresá los kilos totales de papel para preparar un bache y obtené la dosificación exacta y el rendimiento
-            estimado en pallets normalizados (<strong>3.200 maples/pallet</strong>).
-          </p>
-
-          {/* Input numérico de kilos */}
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="text-xs font-bold uppercase tracking-wider" htmlFor="batch-kg">
-              Peso del bache (kg):
-            </label>
-            <input
-              id="batch-kg"
-              type="number"
-              min="10"
-              max="10000"
-              value={batchKg}
-              onChange={(e) => setBatchKg(e.target.value)}
-              className="w-32 px-3 py-1.5 text-sm font-bold tabular-nums border"
-              style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-strong)' }}
-            />
-          </div>
-
-          {/* Tabla de resultados de dosificación */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left border-collapse">
-              <thead>
-                <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
-                  <th className="py-2 px-3 font-bold">Componente</th>
-                  <th className="py-2 px-3 font-bold">Proporción</th>
-                  <th className="py-2 px-3 font-bold">Función técnica</th>
-                  <th className="py-2 px-3 font-bold text-right">Cantidad</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-                <tr className="hairline-b">
-                  <td className="py-2 px-3 font-semibold">Papel Kraft (merma propia)</td>
-                  <td className="py-2 px-3 tabular-nums">50%</td>
-                  <td className="py-2 px-3 text-xs" style={{ color: 'var(--ink-muted)' }}>Rigidez estructural</td>
-                  <td className="py-2 px-3 text-right font-bold tabular-nums">{kraftKg} kg</td>
-                </tr>
-                <tr className="hairline-b">
-                  <td className="py-2 px-3 font-semibold">Papel Diario (delgado)</td>
-                  <td className="py-2 px-3 tabular-nums">30%</td>
-                  <td className="py-2 px-3 text-xs" style={{ color: 'var(--ink-muted)' }}>Flexibilidad y peso</td>
-                  <td className="py-2 px-3 text-right font-bold tabular-nums">{newsKg} kg</td>
-                </tr>
-                <tr className="hairline-b">
-                  <td className="py-2 px-3 font-semibold">Papel Revista (intermedio)</td>
-                  <td className="py-2 px-3 tabular-nums">20%</td>
-                  <td className="py-2 px-3 text-xs" style={{ color: 'var(--ink-muted)' }}>Cohesión de pulpa</td>
-                  <td className="py-2 px-3 text-right font-bold tabular-nums">{magKg} kg</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-            Rendimiento estimado (a 100 g/u seco):{' '}
-            <span className="px-2 py-0.5 font-mono" style={{ backgroundColor: 'var(--green-soft)' }}>
-              ~{estimatedUnits.toLocaleString('es-AR')} maples
-            </span>{' '}
-            ({estimatedPallets} pallets de 3.200 u).
-          </p>
-        </div>
-
-        {/* Herramienta 2: Simulador interactivo de control en línea y reproceso */}
-        <div className="space-y-4 lg:pl-8 lg:border-l" style={{ borderColor: 'var(--border-hairline)' }}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4" />
-              <h3 className="text-lg font-bold">Simulador de control de calidad</h3>
-            </div>
+      {/* Sub-bloque B: Herramientas interactivas unificadas en pestañas para evitar sobrecarga vertical */}
+      <div className="py-6 hairline-t hairline-b space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Herramientas interactivas del proceso">
             <button
               type="button"
-              onClick={() => {
-                setWetGrams(250);
-                setDryGrams(100);
-                setHasHumidity(false);
-                setHasDefects(false);
-              }}
-              className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
+              role="tab"
+              aria-selected={toolTab === 'simulador'}
+              onClick={() => setToolTab('simulador')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm cursor-pointer ${
+                toolTab === 'simulador' ? 'btn-green-active' : 'btn-green-soft'
+              }`}
             >
-              <RotateCcw className="w-3 h-3" />
-              <span>Estándar</span>
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Simulador de Control (250 g / 100 g)</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={toolTab === 'calculadora'}
+              onClick={() => setToolTab('calculadora')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm cursor-pointer ${
+                toolTab === 'calculadora' ? 'btn-green-active' : 'btn-green-soft'
+              }`}
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              <span>Calculadora de Mezcla 50/30/20</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={toolTab === 'subproceso'}
+              onClick={() => setToolTab('subproceso')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm cursor-pointer ${
+                toolTab === 'subproceso' ? 'btn-green-active' : 'btn-green-soft'
+              }`}
+            >
+              <GitBranch className="w-3.5 h-3.5" />
+              <span>Subproceso Salidas NC (ap. 8.7)</span>
             </button>
           </div>
-
-          <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
-            Probá desviar el peso húmedo (estándar <strong>250 g</strong>) o las condiciones post-horno (
-            <strong>100 g ± 5 g</strong>) para ver la decisión operativa del procedimiento.
-          </p>
-
-          {/* Controles del simulador */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div>
-              <label className="block text-xs font-bold uppercase mb-1" htmlFor="wet-grams">
-                Peso húmedo pre-horno: <span className="font-mono">{wetGrams} g</span>
-              </label>
-              <input
-                id="wet-grams"
-                type="range"
-                min="220"
-                max="280"
-                step="5"
-                value={wetGrams}
-                onChange={(e) => setWetGrams(Number(e.target.value))}
-                className="w-full cursor-pointer"
-                style={{ accentColor: 'var(--accent-control)' }}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase mb-1" htmlFor="dry-grams">
-                Peso seco post-horno: <span className="font-mono">{dryGrams} g</span>
-              </label>
-              <input
-                id="dry-grams"
-                type="range"
-                min="85"
-                max="115"
-                step="1"
-                value={dryGrams}
-                onChange={(e) => setDryGrams(Number(e.target.value))}
-                className="w-full cursor-pointer"
-                style={{ accentColor: 'var(--accent-control)' }}
-              />
-            </div>
-
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={hasHumidity}
-                onChange={(e) => setHasHumidity(e.target.checked)}
-                className="w-4 h-4"
-                style={{ accentColor: 'var(--accent-control)' }}
-              />
-              <span>Presenta humedad residual</span>
-            </label>
-
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={hasDefects}
-                onChange={(e) => setHasDefects(e.target.checked)}
-                className="w-4 h-4"
-                style={{ accentColor: 'var(--accent-control)' }}
-              />
-              <span>Agujeros, quemaduras o ≠ 30×30 cm</span>
-            </label>
-          </div>
-
-          {/* Resultado de disposición en vivo */}
-          <div
-            className="p-4 border space-y-1.5"
-            style={{
-              backgroundColor:
-                simOutcome.status === 'ok'
-                  ? 'var(--ok-bg)'
-                  : simOutcome.status === 'warn'
-                    ? 'var(--warn-bg)'
-                    : 'var(--err-bg)',
-              color:
-                simOutcome.status === 'ok'
-                  ? 'var(--ok-ink)'
-                  : simOutcome.status === 'warn'
-                    ? 'var(--warn-ink)'
-                    : 'var(--err-ink)',
-              borderColor: 'var(--border-strong)',
-            }}
-          >
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{simOutcome.badge}</span>
-            </div>
-            <p className="text-sm font-medium">{simOutcome.detail}</p>
-          </div>
         </div>
+
+        {/* Pestaña 1: Simulador interactivo de control en línea y reproceso */}
+        {toolTab === 'simulador' && (
+          <div className="p-5 hairline-all space-y-4" style={{ backgroundColor: 'var(--bg-surface)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
+                Ajustá el peso húmedo (<strong>250 g</strong>) o las condiciones post-horno (<strong>100 g ± 5 g</strong>) para probar la disposición del procedimiento.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setWetGrams(250);
+                  setDryGrams(100);
+                  setHasHumidity(false);
+                  setHasDefects(false);
+                }}
+                className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Estándar</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center text-sm">
+              <div>
+                <label className="block text-xs font-bold uppercase mb-1" htmlFor="wet-grams">
+                  Peso húmedo: <span className="font-mono">{wetGrams} g</span>
+                </label>
+                <input
+                  id="wet-grams"
+                  type="range"
+                  min="220"
+                  max="280"
+                  step="5"
+                  value={wetGrams}
+                  onChange={(e) => setWetGrams(Number(e.target.value))}
+                  className="w-full cursor-pointer"
+                  style={{ accentColor: 'var(--accent-control)' }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase mb-1" htmlFor="dry-grams">
+                  Peso seco: <span className="font-mono">{dryGrams} g</span>
+                </label>
+                <input
+                  id="dry-grams"
+                  type="range"
+                  min="85"
+                  max="115"
+                  step="1"
+                  value={dryGrams}
+                  onChange={(e) => setDryGrams(Number(e.target.value))}
+                  className="w-full cursor-pointer"
+                  style={{ accentColor: 'var(--accent-control)' }}
+                />
+              </div>
+
+              <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm">
+                <input
+                  type="checkbox"
+                  checked={hasHumidity}
+                  onChange={(e) => setHasHumidity(e.target.checked)}
+                  className="w-4 h-4"
+                  style={{ accentColor: 'var(--accent-control)' }}
+                />
+                <span>Humedad residual</span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm">
+                <input
+                  type="checkbox"
+                  checked={hasDefects}
+                  onChange={(e) => setHasDefects(e.target.checked)}
+                  className="w-4 h-4"
+                  style={{ accentColor: 'var(--accent-control)' }}
+                />
+                <span>Agujeros / ≠ 30×30 cm</span>
+              </label>
+            </div>
+
+            <div
+              className="p-3.5 border space-y-1"
+              style={{
+                backgroundColor:
+                  simOutcome.status === 'ok'
+                    ? 'var(--ok-bg)'
+                    : simOutcome.status === 'warn'
+                      ? 'var(--warn-bg)'
+                      : 'var(--err-bg)',
+                color:
+                  simOutcome.status === 'ok'
+                    ? 'var(--ok-ink)'
+                    : simOutcome.status === 'warn'
+                      ? 'var(--warn-ink)'
+                      : 'var(--err-ink)',
+                borderColor: 'var(--border-strong)',
+              }}
+            >
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{simOutcome.badge}</span>
+              </div>
+              <p className="text-sm font-medium">{simOutcome.detail}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Pestaña 2: Calculadora de dosificación 50 / 30 / 20 */}
+        {toolTab === 'calculadora' && (
+          <div className="p-5 hairline-all space-y-4" style={{ backgroundColor: 'var(--bg-surface)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="text-xs font-bold uppercase tracking-wider" htmlFor="batch-kg">
+                  Peso del bache (kg):
+                </label>
+                <input
+                  id="batch-kg"
+                  type="number"
+                  min="10"
+                  max="10000"
+                  value={batchKg}
+                  onChange={(e) => setBatchKg(e.target.value)}
+                  className="w-28 px-3 py-1.5 text-sm font-bold tabular-nums border"
+                  style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-strong)' }}
+                />
+              </div>
+              <p className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                Rendimiento (100 g/u):{' '}
+                <span className="px-2 py-0.5 font-mono" style={{ backgroundColor: 'var(--green-soft)' }}>
+                  ~{estimatedUnits.toLocaleString('es-AR')} maples
+                </span>{' '}
+                ({estimatedPallets} pallets)
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              {[
+                ['Papel Kraft (merma propia)', '50%', 'Rigidez estructural', `${kraftKg} kg`],
+                ['Papel Diario (delgado)', '30%', 'Flexibilidad y peso', `${newsKg} kg`],
+                ['Papel Revista (intermedio)', '20%', 'Cohesión de pulpa', `${magKg} kg`],
+              ].map(([name, pct, fn, val]) => (
+                <div key={name} className="p-3 hairline-all flex items-center justify-between gap-2" style={{ backgroundColor: 'var(--bg-page)' }}>
+                  <div>
+                    <div className="font-bold text-xs sm:text-sm">{name}</div>
+                    <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{pct} ({fn})</div>
+                  </div>
+                  <div className="font-display text-lg font-bold tabular-nums">{val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Pestaña 3: Subproceso BPMN de Salidas No Conformes (ISO 9001:2015, ap. 8.7) */}
+        {toolTab === 'subproceso' && (
+          <div className="p-5 hairline-all space-y-3" style={{ backgroundColor: 'var(--bg-surface)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="text-base font-bold">{PROCESS_SUBPROCESS.title}</h4>
+                <span className="text-xs"><FormattedText text={PROCESS_SUBPROCESS.isoRef} /></span>
+              </div>
+              <a
+                href={PROCESS_SUBPROCESS.bpmnUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+              >
+                <span>Ver BPMN Subproceso (Drive)</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+            <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
+              {PROCESS_SUBPROCESS.summary}
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
+              {PROCESS_SUBPROCESS.routes.map((route) => (
+                <li key={route} className="p-3 hairline-all" style={{ backgroundColor: 'var(--bg-page)' }}>
+                  {route}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
-      {/* Sub-bloque C: Subproceso BPMN de Salidas No Conformes (ISO 9001:2015, ap. 8.7) */}
-      <div className="py-6 hairline-b space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <GitBranch className="w-4 h-4" />
-            <h3 className="text-base sm:text-lg font-bold">{PROCESS_SUBPROCESS.title}</h3>
-            <span className="text-xs"><FormattedText text={PROCESS_SUBPROCESS.isoRef} /></span>
-          </div>
-          <a
-            href={PROCESS_SUBPROCESS.bpmnUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
-          >
-            <span>Ver BPMN Subproceso (Drive)</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-        <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
-          {PROCESS_SUBPROCESS.summary}
-        </p>
-        <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
-          {PROCESS_SUBPROCESS.routes.map((route) => (
-            <li key={route} className="p-3 hairline-all" style={{ backgroundColor: 'var(--bg-surface)' }}>
-              {route}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Sub-bloque D: Registros, indicadores y acceso a paneles de apoyo del proceso */}
-      <div className="pt-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="text-xs sm:text-sm space-y-1.5" style={{ color: 'var(--ink-secondary)' }}>
+      {/* Sub-bloque C: Registros, indicadores y accesos rápidos a respaldos operativos */}
+      <div className="pt-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="text-xs space-y-1" style={{ color: 'var(--ink-secondary)' }}>
           <p className="flex flex-wrap items-center gap-1.5">
-            <strong>Registros del proceso:</strong>{' '}
+            <strong>Registros:</strong>{' '}
             <FormattedText text={PROCESS_HEADER.records.map((r) => `${r.code} (${r.retention})`).join(', ')} />
           </p>
           <p className="flex flex-wrap items-center gap-1.5">
-            <strong>Indicadores vinculados:</strong>{' '}
+            <strong>Indicadores:</strong>{' '}
             <FormattedText text={PROCESS_HEADER.kpis.join(', ')} />
           </p>
         </div>
 
-        {/* Botones verdes para desplegar respaldos operativos en el panel lateral */}
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -557,7 +557,7 @@ export default function ProcessSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('capacitacion')}
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Capacitación y Satisfacción</span>
+            <span>Capacitación</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>

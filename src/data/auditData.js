@@ -166,3 +166,64 @@ export const AUDIT_CHECKLIST_INITIAL = [
   { n: 28, stage: 'Capacitación y competencias', question: '¿Se evalúa la eficacia de las capacitaciones realizadas?', criteria: 'ISO 9001 (7.2)', evidence: 'Registro de observaciones y conclusiones sobre eficacia.', result: 'Sin evaluar' },
   { n: 29, stage: 'Toma de conciencia', question: '¿El personal conoce la política de calidad y cómo su trabajo influye en la calidad del maple?', criteria: 'ISO 9001 (7.3)', evidence: 'Entrevista a operarios y verificación de difusión.', result: 'Sin evaluar' },
 ];
+
+// Catálogos y casos base para Hallazgos Operativos / Externos a la Lista de Verificación
+export const EXTERNAL_FINDING_SOURCES = [
+  'Reporte de operario en planta',
+  'Supervisión de turno',
+  'Control de proceso / inspección',
+  'Reclamo de cliente',
+  'Evaluación de proveedores',
+  'Desvío de indicador FIIN',
+  'Otro',
+];
+
+export const EXTERNAL_FINDING_AREAS = [
+  'Dosificación 50/30/20',
+  'Pulpado e hidratación',
+  'Ajuste de consistencia',
+  'Moldeo (control 250 g)',
+  'Secado térmico (hornos)',
+  'Inspección final y prensado',
+  'Atado, paletizado y depósito',
+  'Mantenimiento de maquinaria',
+  'Compras / Recepción de insumos',
+  'Calidad y SGC',
+];
+
+export const EXTERNAL_EVALUATION_STATES = [
+  'Pendiente de evaluación',
+  'Evaluado: No Conforme',
+  'Evaluado: Observación',
+  'Evaluado: OPM',
+  'Descartado (sin desvío)',
+];
+
+export const EXTERNAL_FINDINGS_INITIAL = [
+  {
+    id: 'EXT-01',
+    date: '2027-03-10',
+    source: 'Reporte de operario en planta',
+    area: 'Ajuste de consistencia',
+    reportedBy: 'Operador de Línea (Turno Mañana)',
+    description:
+      'Al cambiar de proveedor de recorte de diario la pasta salió más densa y elevó el peso húmedo a 265 g en tres tandas consecutivas.',
+    evidence: `Anotación en parte de turno (${C.REG_DAILY}) y pesaje en balanza electrónica de moldeo.`,
+    evaluationStatus: 'Pendiente de evaluación',
+    evaluationNote: 'Revisar criterio de ajuste inicial agua/fibra al inicio de cada nuevo lote de recortes.',
+    derivedCode: '',
+  },
+  {
+    id: 'EXT-02',
+    date: '2027-03-14',
+    source: 'Supervisión de turno',
+    area: 'Secado térmico (hornos)',
+    reportedBy: 'Encargado de Producción y Mantenimiento',
+    description:
+      'El indicador de temperatura del Horno 2 presentó oscilaciones de ±15 °C durante el arranque, obligando a rehornear 1 carro.',
+    evidence: 'Registro de novedades de mantenimiento e inspección manual de humedad post-horno.',
+    evaluationStatus: 'Evaluado: Observación',
+    evaluationNote: 'Programar verificación del pirómetro y limpieza preventiva de quemadores antes de que escale a NC.',
+    derivedCode: '',
+  },
+];

@@ -75,11 +75,11 @@ const PHVA_PHASES = [
     english: 'Act',
     isoRef: 'ISO 9001:2015 (Cap. 10: 10.2 y 10.3)',
     summary:
-      'Cierra el ciclo con evidencia verificable: trata las No Conformidades atacando su causa raíz, mitiga Observaciones, implementa Oportunidades de Mejora y retroalimenta la matriz de riesgos.',
+      'Cierra el ciclo con evidencia objetiva: trata NC desde su causa raíz, mitiga OBS, impulsa OPM y exige Verificación de Eficacia antes de cerrar cada hallazgo y retroalimentar Planificar.',
     deliverables: [
-      `Tratamiento diferenciado para NC, OBS y OPM en ficha ${C.FINDINGS_FORM}.`,
-      `Seguimiento centralizado de ${C.FINDING_NC_01} y ${C.FINDING_OBS_01} en matriz ${C.FINDINGS_MATRIX}.`,
-      `Verificación de eficacia y actualización continua de ${C.RISKS} para el siguiente ciclo.`,
+      `Tratamiento diferenciado para NC, OBS y OPM en ficha ${C.FINDINGS_FORM} y matriz ${C.FINDINGS_MATRIX}.`,
+      'Verificación de Eficacia obligatoria (método, evidencia objetiva y fecha de seguimiento) como puerta de cierre (ap. 10.2.1 d).',
+      `Retroalimentación del ciclo: si es eficaz se cierra y se actualiza ${C.RISKS}; si no es eficaz vuelve a tratamiento.`,
     ],
     stageLinks: [{ id: 'acciones', label: 'Acto 5: Acciones Correctivas' }],
     drawerLinks: [

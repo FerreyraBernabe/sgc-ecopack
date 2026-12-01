@@ -7,17 +7,37 @@ import AuditSection from './components/AuditSection.jsx';
 import CorrectiveActionsSection from './components/CorrectiveActionsSection.jsx';
 import SupportDrawer from './components/SupportDrawer.jsx';
 import FooterSection from './components/FooterSection.jsx';
-import { AUDIT_CHECKLIST_INITIAL } from './data/auditData.js';
+import { AUDIT_CHECKLIST_INITIAL, EXTERNAL_FINDINGS_INITIAL } from './data/auditData.js';
 import { FINDINGS_INITIAL } from './data/actionsData.js';
+import { RISKS_INITIAL } from './data/tfiData.js';
 
 // Orden secuencial de las 5 etapas principales para navegación con flechas del teclado
 const STAGE_IDS = ['empresa', 'entrevistas', 'proceso', 'auditoria', 'acciones'];
+
+// Claves de localStorage para persistir datos dinámicos (con restauración a valores iniciales)
+const STORAGE_KEYS = {
+  theme: 'sgc-theme',
+  risks: 'sgc-ecopack-risks-v1',
+  externalFindings: 'sgc-ecopack-ext-findings-v1',
+  findings: 'sgc-ecopack-findings-v1',
+};
+
+const loadStoredArray = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 export default function App() {
   // Selector de tema claro/oscuro (persiste en localStorage; por defecto claro)
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = localStorage.getItem('sgc-theme');
+      const saved = localStorage.getItem(STORAGE_KEYS.theme);
       return saved === 'dark' ? 'dark' : 'light';
     } catch {
       return 'light';
@@ -32,10 +52,17 @@ export default function App() {
   // Porcentaje de avance de lectura para la barra sutil del encabezado
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Estado compartido entre Auditoría Interna (LV-SGC-AUDMH-01) y Acciones Correctivas (MAT-SGC-RYSH-01)
+  // Estado compartido: Checklist LV, Hallazgos Operativos Externos, Hallazgos SGC y Riesgos GRIE (con localStorage)
   const [checklist, setChecklist] = useState(AUDIT_CHECKLIST_INITIAL);
-  const [findings, setFindings] = useState(FINDINGS_INITIAL);
-  const [selectedFindingCode, setSelectedFindingCode] = useState(FINDINGS_INITIAL[0].code);
+  const [externalFindings, setExternalFindings] = useState(() =>
+    loadStoredArray(STORAGE_KEYS.externalFindings, EXTERNAL_FINDINGS_INITIAL)
+  );
+  const [findings, setFindings] = useState(() =>
+    loadStoredArray(STORAGE_KEYS.findings, FINDINGS_INITIAL)
+  );
+  const [risks, setRisks] = useState(() => loadStoredArray(STORAGE_KEYS.risks, RISKS_INITIAL));
+
+  const [selectedFindingCode, setSelectedFindingCode] = useState(() => findings[0]?.code || FINDINGS_INITIAL[0].code);
   const [draftFromAudit, setDraftFromAudit] = useState(null);
 
   // Referencias para encadenar desplazamientos rápidos con flechas sin perder precisión
@@ -46,11 +73,36 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
-      localStorage.setItem('sgc-theme', theme);
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch {
       // Ignora restricciones de almacenamiento local
     }
   }, [theme]);
+
+  // Persiste datos dinámicos en localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.risks, JSON.stringify(risks));
+    } catch {
+      // Ignora errores de cuota
+    }
+  }, [risks]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.externalFindings, JSON.stringify(externalFindings));
+    } catch {
+      // Ignora errores de cuota
+    }
+  }, [externalFindings]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.findings, JSON.stringify(findings));
+    } catch {
+      // Ignora errores de cuota
+    }
+  }, [findings]);
 
   // Sincroniza el atributo data-font en <html> cada vez que cambia el selector de fuentes
   useEffect(() => {
@@ -72,6 +124,23 @@ export default function App() {
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
+  }, []);
+
+  // Sincroniza la barra de progreso de lectura al hacer scroll
+  useEffect(() => {
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      setScrollProgress(pct);
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
   }, []);
 
   // Navegación con flechas direccionales: Izquierda/Derecha cambian de etapa (1-5); Arriba/Abajo recorren la etapa actual
@@ -173,47 +242,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [supportTab]);
 
-  // Actualiza el resultado de una pregunta en la Lista de Verificación
-  const handleUpdateChecklistItem = (itemNumber, newResult) => {
-    setChecklist((prev) =>
-      prev.map((item) => (item.n === itemNumber ? { ...item, result: newResult } : item))
-    );
-  };
-
-  // Restaura la Lista de Verificación al estado original del TFI
-  const handleResetChecklist = () => {
-    setChecklist(AUDIT_CHECKLIST_INITIAL);
-  };
-
-  // Deriva un ítem de Auditoría (NC / OBS / OPM) hacia el formulario de Acciones Correctivas
-  const handleDeriveFinding = (checklistItem) => {
-    setDraftFromAudit(checklistItem);
-    const el = document.getElementById('acciones');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  // Cambia el estado de un hallazgo en la matriz MAT-SGC-RYSH-01
-  const handleUpdateFindingStatus = (code, newStatus) => {
-    setFindings((prev) => prev.map((f) => (f.code === code ? { ...f, status: newStatus } : f)));
-  };
-
-  // Sincroniza la barra de progreso de lectura al hacer scroll
-  useEffect(() => {
-    const updateProgress = () => {
-      const doc = document.documentElement;
-      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
-      setScrollProgress(pct);
-    };
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress);
-    return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-    };
-  }, []);
-
   // Navega suavemente a una sección compensando la altura de la barra fija
   const handleNavigateSection = (sectionId) => {
     const el = document.getElementById(sectionId);
@@ -226,13 +254,92 @@ export default function App() {
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  // Agrega un hallazgo nuevo (o reemplaza si coincide código) y lo selecciona
+  // Lista de Verificación LV-SGC-AUDMH-01
+  const handleUpdateChecklistItem = (itemNumber, newResult) => {
+    setChecklist((prev) =>
+      prev.map((item) => (item.n === itemNumber ? { ...item, result: newResult } : item))
+    );
+  };
+
+  const handleResetChecklist = () => {
+    setChecklist(AUDIT_CHECKLIST_INITIAL);
+  };
+
+  const handleDeriveFinding = (checklistItem) => {
+    setDraftFromAudit(checklistItem);
+    handleNavigateSection('acciones');
+  };
+
+  // Hallazgos Operativos Externos (fuera de LV)
+  const handleAddExternalFinding = (item) => {
+    setExternalFindings((prev) => [item, ...prev]);
+  };
+
+  const handleUpdateExternalFinding = (id, patch) => {
+    setExternalFindings((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  };
+
+  const handleResetExternalFindings = () => {
+    setExternalFindings(EXTERNAL_FINDINGS_INITIAL);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.externalFindings);
+    } catch {
+      // Ignora restricciones
+    }
+  };
+
+  const handleDeriveExternalFinding = (extItem) => {
+    setDraftFromAudit({ ...extItem, isExternal: true });
+    handleNavigateSection('acciones');
+  };
+
+  // Acciones Correctivas y Verificación de Eficacia
+  const handleUpdateFindingStatus = (code, newStatus) => {
+    setFindings((prev) => prev.map((f) => (f.code === code ? { ...f, status: newStatus } : f)));
+  };
+
+  const handleUpdateFindingVerification = (code, patch) => {
+    setFindings((prev) => prev.map((f) => (f.code === code ? { ...f, ...patch } : f)));
+  };
+
   const handleAddFinding = (newFinding) => {
     setFindings((prev) => {
       const exists = prev.some((f) => f.code === newFinding.code);
       return exists ? prev.map((f) => (f.code === newFinding.code ? newFinding : f)) : [...prev, newFinding];
     });
     setSelectedFindingCode(newFinding.code);
+  };
+
+  const handleResetFindings = () => {
+    setFindings(FINDINGS_INITIAL);
+    setSelectedFindingCode(FINDINGS_INITIAL[0].code);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.findings);
+    } catch {
+      // Ignora restricciones
+    }
+  };
+
+  // Riesgos y Oportunidades dinámicos (GRIE-SGC-RYO-01)
+  const handleUpdateRiskScore = (id, field, val) => {
+    setRisks((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: Number(val) } : r)));
+  };
+
+  const handleAddRisk = (newRisk) => {
+    setRisks((prev) => [...prev, newRisk]);
+  };
+
+  const handleDeleteRisk = (id) => {
+    setRisks((prev) => prev.filter((r) => r.id !== id));
+  };
+
+  const handleResetRisks = () => {
+    setRisks(RISKS_INITIAL);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.risks);
+    } catch {
+      // Ignora restricciones
+    }
   };
 
   return (
@@ -258,15 +365,23 @@ export default function App() {
           onUpdateChecklistItem={handleUpdateChecklistItem}
           onResetChecklist={handleResetChecklist}
           onDeriveFinding={handleDeriveFinding}
+          externalFindings={externalFindings}
+          onAddExternalFinding={handleAddExternalFinding}
+          onUpdateExternalFinding={handleUpdateExternalFinding}
+          onResetExternalFindings={handleResetExternalFindings}
+          onDeriveExternalFinding={handleDeriveExternalFinding}
         />
         <CorrectiveActionsSection
           findings={findings}
           selectedCode={selectedFindingCode}
           onSelectFinding={setSelectedFindingCode}
           onUpdateFindingStatus={handleUpdateFindingStatus}
+          onUpdateFindingVerification={handleUpdateFindingVerification}
           onAddFinding={handleAddFinding}
+          onResetFindings={handleResetFindings}
           draftFromAudit={draftFromAudit}
           onClearDraft={() => setDraftFromAudit(null)}
+          onOpenSupport={setSupportTab}
         />
         <FooterSection onOpenSupport={setSupportTab} />
       </main>
@@ -277,6 +392,11 @@ export default function App() {
         onSelectTab={setSupportTab}
         onClose={() => setSupportTab(null)}
         onNavigateSection={handleNavigateSection}
+        risks={risks}
+        onUpdateRiskScore={handleUpdateRiskScore}
+        onAddRisk={handleAddRisk}
+        onDeleteRisk={handleDeleteRisk}
+        onResetRisks={handleResetRisks}
       />
     </div>
   );

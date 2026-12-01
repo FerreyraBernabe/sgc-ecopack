@@ -4,6 +4,7 @@ import { FormattedText } from './InlineBadges.jsx';
 import ProcessMapInteractive from './ProcessMapInteractive.jsx';
 import IndicatorsSimulator from './IndicatorsSimulator.jsx';
 import SuppliersPanel from './SuppliersPanel.jsx';
+import RisksPanel from './RisksPanel.jsx';
 import { DOC_CODES as C, DOC_URLS as U } from '../data/docCodes.js';
 import {
   CUSTOMER_SATISFACTION,
@@ -13,7 +14,6 @@ import {
   OBJECTIVES_MATRIX,
   PRESENTATION_META,
   QUALITY_POLICY,
-  RISKS_INITIAL,
   STAKEHOLDERS_DATA,
   SWOT_DATA,
   TRAINING_SURVEY,
@@ -35,9 +35,17 @@ const DRAWER_TABS = [
   { id: 'anexos', label: 'Anexos' },
 ];
 
-export default function SupportDrawer({ openTab, onSelectTab, onClose, onNavigateSection }) {
-  // Estado interactivo de la matriz de riesgos GRIE-SGC-RYO-01
-  const [risks, setRisks] = useState(RISKS_INITIAL);
+export default function SupportDrawer({
+  openTab,
+  onSelectTab,
+  onClose,
+  onNavigateSection,
+  risks,
+  onUpdateRiskScore,
+  onAddRisk,
+  onDeleteRisk,
+  onResetRisks,
+}) {
   // Selector compacto de Partes Interesadas ('all' o índice del actor)
   const [selectedStakeholder, setSelectedStakeholder] = useState('all');
   // Selector compacto de Puestos de Trabajo ('all' o código de ficha)
@@ -46,11 +54,6 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose, onNavigat
   const [objectivesSubTab, setObjectivesSubTab] = useState('simulador');
 
   if (!openTab) return null;
-
-  // Cálculo de criticidad en Riesgos (I x P)
-  const updateRiskScore = (id, field, val) => {
-    setRisks((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: Number(val) } : r)));
-  };
 
   const handleGoToActions = () => {
     onClose();
@@ -265,122 +268,15 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose, onNavigat
             </div>
           )}
 
-          {/* Matriz interactiva de Riesgos y Oportunidades (GRIE-SGC-RYO-01) */}
+          {/* Matriz interactiva de Riesgos y Oportunidades con alta dinámica en vivo (GRIE-SGC-RYO-01) */}
           {openTab === 'riesgos' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h4 className="text-lg font-bold">Riesgos y Oportunidades</h4>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <span className="pill-code text-xs">{C.RISKS}</span>
-                    <a
-                      href={U.RISKS}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold underline"
-                      style={{ color: 'var(--ink-primary)' }}
-                    >
-                      <span>Abrir Sheets</span>
-                      <ArrowUpRight className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setRisks(RISKS_INITIAL)}
-                  className="btn-green-soft px-2.5 py-1 text-xs cursor-pointer"
-                >
-                  Restaurar GRIE
-                </button>
-              </div>
-
-              {/* Mapa de calor 3x3 Impacto vs Probabilidad */}
-              <div className="grid grid-cols-4 gap-1.5 text-xs text-center max-w-md">
-                <div />
-                <div className="font-bold py-1">Prob. 1</div>
-                <div className="font-bold py-1">Prob. 2</div>
-                <div className="font-bold py-1">Prob. 3</div>
-                {[3, 2, 1].map((imp) => (
-                  <div key={imp} className="contents">
-                    <div className="font-bold flex items-center justify-center">Imp. {imp}</div>
-                    {[1, 2, 3].map((prob) => {
-                      const val = imp * prob;
-                      const bg = val <= 2 ? 'var(--ok-bg)' : val <= 4 ? 'var(--warn-bg)' : 'var(--err-bg)';
-                      const cellIds = risks.filter((r) => r.i === imp && r.p === prob).map((r) => r.id);
-                      return (
-                        <div key={prob} className="p-2 min-h-[42px] hairline-all flex flex-wrap gap-1 items-center justify-center font-mono font-bold" style={{ backgroundColor: bg }}>
-                          {cellIds.length ? cellIds.join(', ') : '—'}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-
-              {/* Tabla editable de los 12 riesgos y 5 oportunidades */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left border-collapse">
-                  <thead>
-                    <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
-                      <th className="py-2 px-2">ID</th>
-                      <th className="py-2 px-2">Riesgo / Oportunidad</th>
-                      <th className="py-2 px-2">I</th>
-                      <th className="py-2 px-2">P</th>
-                      <th className="py-2 px-2">I×P</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {risks.map((r) => {
-                      const score = r.i * r.p;
-                      const style =
-                        score <= 2
-                          ? { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' }
-                          : score <= 4
-                            ? { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' }
-                            : { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' };
-                      return (
-                        <tr key={r.id} className="hairline-b">
-                          <td className="py-2 px-2 font-mono font-bold align-top">{r.id}</td>
-                          <td className="py-2 px-2 align-top">
-                            <strong>{r.title}</strong>
-                            <div className="mt-0.5" style={{ color: 'var(--ink-muted)' }}>{r.action}</div>
-                          </td>
-                          <td className="py-2 px-1 align-top">
-                            <select
-                              aria-label={`Impacto ${r.id}`}
-                              value={r.i}
-                              onChange={(e) => updateRiskScore(r.id, 'i', e.target.value)}
-                              className="border px-1 py-0.5"
-                              style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
-                            >
-                              <option value={1}>1</option>
-                              <option value={2}>2</option>
-                              <option value={3}>3</option>
-                            </select>
-                          </td>
-                          <td className="py-2 px-1 align-top">
-                            <select
-                              aria-label={`Probabilidad ${r.id}`}
-                              value={r.p}
-                              onChange={(e) => updateRiskScore(r.id, 'p', e.target.value)}
-                              className="border px-1 py-0.5"
-                              style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
-                            >
-                              <option value={1}>1</option>
-                              <option value={2}>2</option>
-                              <option value={3}>3</option>
-                            </select>
-                          </td>
-                          <td className="py-2 px-2 font-bold tabular-nums align-top">
-                            <span className="px-1.5 py-0.5" style={style}>{score}</span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <RisksPanel
+              risks={risks}
+              onUpdateRiskScore={onUpdateRiskScore}
+              onAddRisk={onAddRisk}
+              onDeleteRisk={onDeleteRisk}
+              onResetRisks={onResetRisks}
+            />
           )}
 
           {/* Política de Calidad */}
