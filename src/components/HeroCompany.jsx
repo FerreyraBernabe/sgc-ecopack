@@ -1,5 +1,6 @@
 import { ArrowUpRight, Factory, MapPin } from 'lucide-react';
 import { COMPANY_FACTS, COMPANY_MILESTONES, PRESENTATION_META } from '../data/tfiData.js';
+import { FormattedText } from './InlineBadges.jsx';
 
 export default function HeroCompany({ onOpenSupport }) {
   return (
@@ -8,11 +9,11 @@ export default function HeroCompany({ onOpenSupport }) {
       {/* Banner superior introductorio con acento verde */}
       <div
         className="px-4 py-2 mb-8 flex flex-wrap items-center justify-between gap-2 border"
-        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--border-strong)' }}
+        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-primary)' }}>
           <Factory className="w-4 h-4" />
-          <span>Acto 01 · Quiénes somos</span>
+          <span>Introducción</span>
         </div>
         <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
           <MapPin className="w-3.5 h-3.5" />
@@ -28,7 +29,7 @@ export default function HeroCompany({ onOpenSupport }) {
             {PRESENTATION_META.subjectPlaceholder}
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold leading-[1.08]">
-            Ecopack S.A. · Sistema de Gestión de la Calidad
+            Ecopack S.A.
           </h1>
           <p className="text-base sm:text-lg leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
             Empresa industrial familiar radicada en <strong>San Pablo (Lules, Tucumán)</strong> desde{' '}
@@ -39,8 +40,8 @@ export default function HeroCompany({ onOpenSupport }) {
 
           {/* Franja de foco y alcance del trabajo */}
           <div className="pt-3 hairline-t space-y-1.5">
-            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-              Alcance del TFI · ISO 9001:2015
+            <p className="text-xs font-bold uppercase tracking-wider flex flex-wrap items-center gap-1.5" style={{ color: 'var(--ink-muted)' }}>
+              <FormattedText text="Alcance del trabajo ISO 9001:2015" />
             </p>
             <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
               El diseño del SGC se centra en el proceso clave de <strong>Producción de Maples de Huevo</strong>, desde
@@ -55,7 +56,7 @@ export default function HeroCompany({ onOpenSupport }) {
               onClick={() => onOpenSupport('identidad')}
               className="btn-green inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm cursor-pointer"
             >
-              <span>Misión, Visión y Valores (§2)</span>
+              <span>Misión, Visión y Valores</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
             <button
@@ -63,7 +64,7 @@ export default function HeroCompany({ onOpenSupport }) {
               onClick={() => onOpenSupport('legal')}
               className="btn-green-soft inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm cursor-pointer"
             >
-              <span>Marco Legal y FSC (§3)</span>
+              <span>Leyes, Normas y Regulaciones</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
             <button
@@ -71,7 +72,7 @@ export default function HeroCompany({ onOpenSupport }) {
               onClick={() => onOpenSupport('mapa')}
               className="btn-green-soft inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm cursor-pointer"
             >
-              <span>Mapa de Procesos (§4)</span>
+              <span>Mapa de Procesos</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -80,16 +81,16 @@ export default function HeroCompany({ onOpenSupport }) {
         {/* Columna derecha: lista abierta de indicadores estructurales sin cajas pesadas */}
         <div className="lg:col-span-5">
           <p className="text-xs font-bold uppercase tracking-wider pb-2 hairline-b" style={{ color: 'var(--ink-muted)' }}>
-            Radiografía productiva
+            Datos clave
           </p>
           <dl className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
             {COMPANY_FACTS.map((item) => (
               <div key={item.metric} className="py-3.5 hairline-b">
                 <dt className="font-display text-2xl sm:text-3xl font-bold tabular-nums" style={{ color: 'var(--ink-primary)' }}>
-                  {item.metric}
+                  <FormattedText text={item.metric} />
                 </dt>
                 <dd className="text-sm mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
-                  {item.label}
+                  <FormattedText text={item.label} />
                 </dd>
               </div>
             ))}
@@ -100,7 +101,7 @@ export default function HeroCompany({ onOpenSupport }) {
       {/* Línea evolutiva breve al pie del bloque de empresa */}
       <div className="mt-10 pt-6 hairline-t">
         <p className="text-xs font-bold uppercase tracking-wider mb-4" style={{ color: 'var(--ink-muted)' }}>
-          Evolución industrial (1984 → Actualidad)
+          Evolución industrial
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {COMPANY_MILESTONES.map((m) => (

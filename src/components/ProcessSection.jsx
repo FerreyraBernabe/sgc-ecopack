@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Calculator, CheckCircle2, Cog, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { PROCESS_HEADER, PROCESS_STAGES } from '../data/processData.js';
+import { FormattedText } from './InlineBadges.jsx';
 
 export default function ProcessSection({ onOpenSupport }) {
   // Estado para seleccionar la etapa activa del flujo de 7 pasos
@@ -61,16 +62,17 @@ export default function ProcessSection({ onOpenSupport }) {
       {/* Encabezado destacado del Pilar 1 con banner verde */}
       <div
         className="p-5 sm:p-6 mb-8 border"
-        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--border-strong)' }}
+        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
             <Cog className="w-4 h-4" />
-            <span>Acto 03 · Pilar Central 01 · Procesos y Procedimientos</span>
+            <span>Pilar 1: Procesos y Procedimientos</span>
           </span>
-          <span className="font-mono text-xs font-bold px-2 py-0.5 border" style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }}>
-            {PROCESS_HEADER.procCode} · {PROCESS_HEADER.prodCode}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="pill-code pill-on-brand text-xs">{PROCESS_HEADER.procCode}</span>
+            <span className="pill-code pill-on-brand text-xs">{PROCESS_HEADER.prodCode}</span>
+          </div>
         </div>
         <h2 className="text-3xl sm:text-4xl font-bold">{PROCESS_HEADER.name}</h2>
         <p className="text-sm sm:text-base mt-2 max-w-4xl" style={{ color: 'var(--ink-primary)' }}>
@@ -82,7 +84,7 @@ export default function ProcessSection({ onOpenSupport }) {
       <div className="mb-10">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3 className="text-lg sm:text-xl font-bold">
-            Flujo operativo de 7 etapas y controles de reproceso (Cero desperdicio)
+            Flujo de 7 etapas
           </h3>
           <span className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
             Hacé clic en cualquier etapa para inspeccionar su estándar
@@ -99,7 +101,13 @@ export default function ProcessSection({ onOpenSupport }) {
           >
             <defs>
               <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#101B24" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-primary)" />
+              </marker>
+              <marker id="flow-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn-ink)" />
+              </marker>
+              <marker id="flow-arrow-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--err-ink)" />
               </marker>
             </defs>
 
@@ -114,7 +122,7 @@ export default function ProcessSection({ onOpenSupport }) {
                   y1={60}
                   x2={xEnd}
                   y2={60}
-                  stroke="#101B24"
+                  stroke="var(--ink-primary)"
                   strokeWidth="1.5"
                   markerEnd="url(#flow-arrow)"
                 />
@@ -125,12 +133,12 @@ export default function ProcessSection({ onOpenSupport }) {
             <path
               d="M 493 98 L 493 142 L 221 142 L 221 101"
               fill="none"
-              stroke="#634205"
+              stroke="var(--warn-ink)"
               strokeWidth="1.5"
               strokeDasharray="5 3"
-              markerEnd="url(#flow-arrow)"
+              markerEnd="url(#flow-arrow-warn)"
             />
-            <text x="357" y="135" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#634205">
+            <text x="357" y="135" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--warn-ink)">
               Peso ≠ 250 g → Reproceso en Cuba (Etapa 2)
             </text>
 
@@ -138,12 +146,12 @@ export default function ProcessSection({ onOpenSupport }) {
             <path
               d="M 762 98 L 762 142 L 633 142 L 633 101"
               fill="none"
-              stroke="#634205"
+              stroke="var(--warn-ink)"
               strokeWidth="1.5"
               strokeDasharray="4 3"
-              markerEnd="url(#flow-arrow)"
+              markerEnd="url(#flow-arrow-warn)"
             />
-            <text x="698" y="160" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#634205">
+            <text x="698" y="160" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--warn-ink)">
               Humedad → Vuelve a Horno
             </text>
 
@@ -151,11 +159,11 @@ export default function ProcessSection({ onOpenSupport }) {
             <path
               d="M 786 98 L 786 205 L 198 205 L 198 101"
               fill="none"
-              stroke="#721E18"
+              stroke="var(--err-ink)"
               strokeWidth="1.5"
-              markerEnd="url(#flow-arrow)"
+              markerEnd="url(#flow-arrow-err)"
             />
-            <text x="492" y="226" textAnchor="middle" fontSize="11" fontWeight="700" fill="#721E18">
+            <text x="492" y="226" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--err-ink)">
               Falla peso seco (100 g ± 5 g), medida (30×30 cm) o integridad → Vuelve a Pulpado (Etapa 2)
             </text>
 
@@ -163,7 +171,9 @@ export default function ProcessSection({ onOpenSupport }) {
             {PROCESS_STAGES.map((stage, idx) => {
               const x = 12 + idx * 140;
               const isSelected = stage.step === selectedStep;
-              const fill = isSelected ? '#97DE50' : stage.critical ? '#E3F4C8' : '#FFFDF4';
+              const fill = isSelected ? 'var(--btn-bg)' : stage.critical ? 'var(--green-soft)' : 'var(--bg-surface)';
+              const textColor = isSelected ? 'var(--btn-text)' : 'var(--ink-primary)';
+              const subColor = isSelected ? 'var(--btn-text)' : 'var(--ink-muted)';
               const strokeWidth = isSelected ? 2.5 : stage.critical ? 2 : 1.2;
               return (
                 <g
@@ -177,19 +187,19 @@ export default function ProcessSection({ onOpenSupport }) {
                     width={122}
                     height={76}
                     fill={fill}
-                    stroke="#101B24"
+                    stroke={isSelected ? 'var(--btn-bg)' : 'var(--border-strong)'}
                     strokeWidth={strokeWidth}
                   />
-                  <text x={x + 61} y={40} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#101B24">
+                  <text x={x + 61} y={40} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={textColor}>
                     ETAPA {stage.step} {stage.critical ? '★' : ''}
                   </text>
-                  <text x={x + 61} y={57} textAnchor="middle" fontSize="11" fontWeight="600" fill="#101B24">
+                  <text x={x + 61} y={57} textAnchor="middle" fontSize="11" fontWeight="600" fill={textColor}>
                     {stage.shortLines[0]}
                   </text>
-                  <text x={x + 61} y={71} textAnchor="middle" fontSize="11" fontWeight="600" fill="#101B24">
+                  <text x={x + 61} y={71} textAnchor="middle" fontSize="11" fontWeight="600" fill={textColor}>
                     {stage.shortLines[1]}
                   </text>
-                  <text x={x + 61} y={88} textAnchor="middle" fontSize="9.5" fill="#556570">
+                  <text x={x + 61} y={88} textAnchor="middle" fontSize="9.5" fill={subColor} opacity={isSelected ? 0.85 : 1}>
                     {stage.critical ? 'Control crítico' : 'Operación'}
                   </text>
                 </g>
@@ -214,20 +224,20 @@ export default function ProcessSection({ onOpenSupport }) {
               </span>
               {activeStage.critical && (
                 <span
-                  className="px-2 py-0.5 text-xs font-bold"
+                  className="px-2 py-0.5 text-xs font-bold inline-flex flex-wrap items-center gap-1.5"
                   style={{ backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' }}
                 >
-                  {activeStage.controlLabel}
+                  <FormattedText text={activeStage.controlLabel} />
                 </span>
               )}
             </div>
             <h4 className="text-xl font-bold">{activeStage.title}</h4>
             <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-              {activeStage.description}
+              <FormattedText text={activeStage.description} />
             </p>
             {activeStage.reworkTarget && (
               <p className="text-xs sm:text-sm font-semibold pt-1" style={{ color: 'var(--err-ink)' }}>
-                ↳ Lazo de control: {activeStage.reworkTarget}
+                ↳ Lazo de control: <FormattedText text={activeStage.reworkTarget} />
               </p>
             )}
           </div>
@@ -240,7 +250,7 @@ export default function ProcessSection({ onOpenSupport }) {
             </div>
             <div>
               <dt className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Medio / Equipo</dt>
-              <dd>{activeStage.equipment}</dd>
+              <dd><FormattedText text={activeStage.equipment} /></dd>
             </div>
             <div>
               <dt className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Frecuencia / Plazo</dt>
@@ -260,7 +270,7 @@ export default function ProcessSection({ onOpenSupport }) {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Calculator className="w-4 h-4" />
-            <h3 className="text-lg font-bold">Calculadora de Fórmula 50 / 30 / 20</h3>
+            <h3 className="text-lg font-bold">Calculadora de mezcla (50/30/20)</h3>
           </div>
           <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
             Ingresá los kilos totales de papel para preparar un bache y obtené la dosificación exacta y el rendimiento
@@ -332,7 +342,7 @@ export default function ProcessSection({ onOpenSupport }) {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4" />
-              <h3 className="text-lg font-bold">Simulador de Control de Calidad (Etapas 4 y 6)</h3>
+              <h3 className="text-lg font-bold">Simulador de control de calidad</h3>
             </div>
             <button
               type="button"
@@ -368,7 +378,8 @@ export default function ProcessSection({ onOpenSupport }) {
                 step="5"
                 value={wetGrams}
                 onChange={(e) => setWetGrams(Number(e.target.value))}
-                className="w-full accent-[#357A29] cursor-pointer"
+                className="w-full cursor-pointer"
+                style={{ accentColor: 'var(--accent-control)' }}
               />
             </div>
 
@@ -384,7 +395,8 @@ export default function ProcessSection({ onOpenSupport }) {
                 step="1"
                 value={dryGrams}
                 onChange={(e) => setDryGrams(Number(e.target.value))}
-                className="w-full accent-[#357A29] cursor-pointer"
+                className="w-full cursor-pointer"
+                style={{ accentColor: 'var(--accent-control)' }}
               />
             </div>
 
@@ -393,7 +405,8 @@ export default function ProcessSection({ onOpenSupport }) {
                 type="checkbox"
                 checked={hasHumidity}
                 onChange={(e) => setHasHumidity(e.target.checked)}
-                className="w-4 h-4 accent-[#357A29]"
+                className="w-4 h-4"
+                style={{ accentColor: 'var(--accent-control)' }}
               />
               <span>Presenta humedad residual</span>
             </label>
@@ -403,7 +416,8 @@ export default function ProcessSection({ onOpenSupport }) {
                 type="checkbox"
                 checked={hasDefects}
                 onChange={(e) => setHasDefects(e.target.checked)}
-                className="w-4 h-4 accent-[#357A29]"
+                className="w-4 h-4"
+                style={{ accentColor: 'var(--accent-control)' }}
               />
               <span>Agujeros, quemaduras o ≠ 30×30 cm</span>
             </label>
@@ -439,12 +453,14 @@ export default function ProcessSection({ onOpenSupport }) {
 
       {/* Sub-bloque C: Registros, indicadores y acceso a paneles de apoyo del proceso */}
       <div className="pt-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="text-xs sm:text-sm space-y-1" style={{ color: 'var(--ink-secondary)' }}>
-          <p>
-            <strong>Registros del proceso:</strong> {PROCESS_HEADER.records.map((r) => `${r.code} (${r.retention})`).join(' · ')}
+        <div className="text-xs sm:text-sm space-y-1.5" style={{ color: 'var(--ink-secondary)' }}>
+          <p className="flex flex-wrap items-center gap-1.5">
+            <strong>Registros del proceso:</strong>{' '}
+            <FormattedText text={PROCESS_HEADER.records.map((r) => `${r.code} (${r.retention})`).join(', ')} />
           </p>
-          <p>
-            <strong>Indicadores vinculados:</strong> {PROCESS_HEADER.kpis.join(' · ')}
+          <p className="flex flex-wrap items-center gap-1.5">
+            <strong>Indicadores vinculados:</strong>{' '}
+            <FormattedText text={PROCESS_HEADER.kpis.join(', ')} />
           </p>
         </div>
 
@@ -455,7 +471,7 @@ export default function ProcessSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('objetivos')}
             className="btn-green inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Objetivos e Indicadores (§9.2)</span>
+            <span>Objetivos e Indicadores</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
@@ -463,7 +479,7 @@ export default function ProcessSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('rrhh')}
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>RRHH y 4 Puestos (§11–12)</span>
+            <span>RRHH y Puestos</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
@@ -471,7 +487,7 @@ export default function ProcessSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('proveedores')}
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Proveedores PROD-COM-SYEP-01 (§14)</span>
+            <span>Proveedores</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
@@ -479,7 +495,7 @@ export default function ProcessSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('capacitacion')}
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Capacitación y Satisfacción (§10/13)</span>
+            <span>Capacitación y Satisfacción</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>

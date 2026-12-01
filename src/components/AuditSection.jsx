@@ -5,6 +5,7 @@ import {
   AUDIT_PLAN_ACTIVITIES,
   AUDIT_PROGRAM_MILESTONES,
 } from '../data/auditData.js';
+import { FormattedText } from './InlineBadges.jsx';
 
 export default function AuditSection({ checklist, onUpdateChecklistItem, onResetChecklist, onDeriveFinding }) {
   // Pestaña activa dentro del bloque de Auditoría Interna: 'programa' | 'plan' | 'checklist'
@@ -61,31 +62,30 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
   };
 
   return (
-    /* Acto 4 (Pilar Central 02): Auditoría Interna (ISO 9001 §9.2 + ISO 19011:2018) */
+    /* Acto 4 (Pilar Central 02): Auditoría Interna (ISO 9001 ap. 9.2 + ISO 19011:2018) */
     <section id="auditoria" className="py-12 hairline-b">
       {/* Banner superior destacado del Pilar 2 en verde de marca */}
       <div
         className="p-5 sm:p-6 mb-8 border"
-        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--border-strong)' }}
+        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
             <ShieldCheck className="w-4 h-4" />
-            <span>Acto 04 · Pilar Central 02 · Auditoría Interna</span>
+            <span>Pilar 2: Auditoría Interna</span>
           </span>
-          <span
-            className="font-mono text-xs font-bold px-2 py-0.5 border"
-            style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }}
-          >
-            PROG-SGC-AUDMH-01 · PLAN-SGC-AUDMH-01 · LV-SGC-AUDMH-01
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="pill-code pill-on-brand text-xs">PROG-SGC-AUDMH-01</span>
+            <span className="pill-code pill-on-brand text-xs">PLAN-SGC-AUDMH-01</span>
+            <span className="pill-code pill-on-brand text-xs">LV-SGC-AUDMH-01</span>
+          </div>
         </div>
         <h2 className="text-3xl sm:text-4xl font-bold">
-          Programa Anual, Plan Operativo y Lista de Verificación
+          Auditoría Interna
         </h2>
         <p className="text-sm sm:text-base mt-2 max-w-4xl">
-          Diseñado bajo <strong>ISO 19011:2018</strong> sobre el proceso de Producción de Maples de Huevo: 3 hitos
-          anuales integrales sin fragmentar cláusulas (§4 a §10), bloques horarios coordinados para no detener la
+          Diseñado bajo <FormattedText text="ISO 19011:2018" onBrand /> sobre el proceso de Producción de Maples de Huevo: 3 hitos
+          anuales integrales sin fragmentar <FormattedText text="cláusulas (4 a 10)" onBrand />, bloques horarios coordinados para no detener la
           línea y una lista de verificación de <strong>29 preguntas</strong> conectada con Acciones Correctivas.
         </p>
       </div>
@@ -100,7 +100,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
           }`}
         >
           <CalendarCheck2 className="w-4 h-4" />
-          <span>1. Programa Anual 2027 (PROG)</span>
+          <span>1. Programa Anual 2027</span>
         </button>
         <button
           type="button"
@@ -109,7 +109,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
             activeTab === 'plan' ? 'btn-green-active' : 'btn-green-soft'
           }`}
         >
-          <span>2. Plan de Auditoría · 28 actividades (PLAN)</span>
+          <span>2. Plan de Auditoría (28 actividades)</span>
         </button>
         <button
           type="button"
@@ -119,7 +119,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
           }`}
         >
           <ClipboardCheck className="w-4 h-4" />
-          <span>3. Lista de Verificación Interactiva · 29 ítems (LV)</span>
+          <span>3. Lista de Verificación (29 ítems)</span>
         </button>
       </div>
 
@@ -129,20 +129,20 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
           {/* Sub-filtros para navegar dentro de PROG-SGC-AUDMH-01 */}
           <div className="flex flex-wrap gap-2">
             {[
-              ['hitos', '3 Hitos Anuales 2027'],
-              ['objetivos', 'ISO 19011 §5.2 Objetivos'],
-              ['riesgos', 'ISO 19011 §5.3 Riesgos y Oportunidades'],
-              ['recursos', 'ISO 19011 §5.4 Alcance y Recursos'],
+              ['hitos', 'Hitos 2027'],
+              ['objetivos', 'Objetivos ISO 19011: 5.2'],
+              ['riesgos', 'Riesgos y Oportunidades'],
+              ['recursos', 'Alcance y Recursos'],
             ].map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setIsoSubTab(id)}
-                className={`px-3 py-1.5 text-xs cursor-pointer ${
+                className={`px-3 py-1.5 text-xs cursor-pointer inline-flex items-center gap-1.5 ${
                   isoSubTab === id ? 'btn-green' : 'btn-green-soft'
                 }`}
               >
-                {label}
+                <FormattedText text={label} />
               </button>
             ))}
           </div>
@@ -152,24 +152,27 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
             <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
               {AUDIT_PROGRAM_MILESTONES.map((m) => (
                 <div key={m.code} className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start hairline-b">
-                  <div className="lg:col-span-4 space-y-1">
+                  <div className="lg:col-span-4 space-y-1.5">
                     <span
                       className="inline-block px-2 py-0.5 text-xs font-bold uppercase"
                       style={{
                         backgroundColor: m.type === 'Interna' ? 'var(--green-soft)' : 'var(--warn-bg)',
-                        color: 'var(--ink-primary)',
+                        color: m.type === 'Interna' ? 'var(--ink-primary)' : 'var(--warn-ink)',
                       }}
                     >
-                      {m.period} · {m.type}
+                      {m.period} ({m.type})
                     </span>
                     <h3 className="text-lg font-bold">{m.hito}</h3>
-                    <p className="font-mono text-xs" style={{ color: 'var(--ink-muted)' }}>{m.code}</p>
+                    <div>
+                      <span className="pill-code text-xs">{m.code}</span>
+                    </div>
                   </div>
                   <div className="lg:col-span-8 space-y-1.5 text-sm" style={{ color: 'var(--ink-secondary)' }}>
-                    <p><strong>Objetivo:</strong> {m.objective}</p>
-                    <p><strong>Alcance:</strong> {m.scope}</p>
-                    <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                      <strong>Equipo auditor:</strong> {m.team} · <strong>Estado:</strong> {m.status}
+                    <p><strong>Objetivo:</strong> <FormattedText text={m.objective} /></p>
+                    <p><strong>Alcance:</strong> <FormattedText text={m.scope} /></p>
+                    <p className="text-xs flex flex-wrap gap-x-4 gap-y-1" style={{ color: 'var(--ink-muted)' }}>
+                      <span><strong>Equipo auditor:</strong> {m.team}</span>
+                      <span><strong>Estado:</strong> {m.status}</span>
                     </p>
                   </div>
                 </div>
@@ -177,23 +180,26 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
             </div>
           )}
 
-          {/* Sub-vista: Objetivos del Programa (§5.2) */}
+          {/* Sub-vista: Objetivos del Programa (ISO 19011 ap. 5.2) */}
           {isoSubTab === 'objetivos' && (
             <div className="p-5 hairline-all space-y-3" style={{ backgroundColor: 'var(--bg-surface)' }}>
-              <h3 className="text-lg font-bold">ISO 19011:2018 §5.2 · Objetivos del Programa de Auditoría</h3>
+              <h3 className="text-lg font-bold flex flex-wrap items-center gap-2">
+                <span>Objetivos del Programa</span>
+                <span className="pill-norm text-xs">ISO 19011, ap. 5.2</span>
+              </h3>
               <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-base" style={{ color: 'var(--ink-secondary)' }}>
                 {AUDIT_ISO19011_FRAMEWORK.objectives52.map((obj, idx) => (
-                  <li key={idx}>{obj}</li>
+                  <li key={idx}><FormattedText text={obj} /></li>
                 ))}
               </ol>
             </div>
           )}
 
-          {/* Sub-vista: Riesgos y Oportunidades del Programa (§5.3) */}
+          {/* Sub-vista: Riesgos y Oportunidades del Programa (ISO 19011 ap. 5.3) */}
           {isoSubTab === 'riesgos' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div>
-                <h3 className="text-base font-bold mb-3">Riesgos del programa (6 identificados)</h3>
+                <h3 className="text-base font-bold mb-3">Riesgos del programa</h3>
                 <table className="w-full text-xs sm:text-sm border-collapse">
                   <thead>
                     <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
@@ -207,8 +213,8 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
                       <tr key={r.id} className="hairline-b">
                         <td className="py-2 px-2 font-mono font-bold align-top">{r.id}</td>
                         <td className="py-2 px-2">
-                          <strong>{r.text}</strong>
-                          <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>{r.plan}</div>
+                          <strong><FormattedText text={r.text} /></strong>
+                          <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}><FormattedText text={r.plan} /></div>
                         </td>
                         <td className="py-2 px-2 text-right font-bold tabular-nums align-top">{r.p * r.i}</td>
                       </tr>
@@ -218,7 +224,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
               </div>
 
               <div>
-                <h3 className="text-base font-bold mb-3">Oportunidades del programa (4 identificadas)</h3>
+                <h3 className="text-base font-bold mb-3">Oportunidades del programa</h3>
                 <table className="w-full text-xs sm:text-sm border-collapse">
                   <thead>
                     <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
@@ -232,8 +238,8 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
                       <tr key={o.id} className="hairline-b">
                         <td className="py-2 px-2 font-mono font-bold align-top">{o.id}</td>
                         <td className="py-2 px-2">
-                          <strong>{o.text}</strong>
-                          <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>{o.plan}</div>
+                          <strong><FormattedText text={o.text} /></strong>
+                          <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}><FormattedText text={o.plan} /></div>
                         </td>
                         <td className="py-2 px-2 text-right font-bold tabular-nums align-top">{o.p * o.i}</td>
                       </tr>
@@ -244,19 +250,22 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
             </div>
           )}
 
-          {/* Sub-vista: Extensión, métodos y recursos (§5.4) */}
+          {/* Sub-vista: Extensión, métodos y recursos (ISO 19011 ap. 5.4) */}
           {isoSubTab === 'recursos' && (
             <div className="p-5 hairline-all space-y-3" style={{ backgroundColor: 'var(--bg-surface)' }}>
-              <h3 className="text-lg font-bold">ISO 19011:2018 §5.4 · Extensión, Métodos y Recursos</h3>
+              <h3 className="text-lg font-bold flex flex-wrap items-center gap-2">
+                <span>Extensión, Métodos y Recursos</span>
+                <span className="pill-norm text-xs">ISO 19011, ap. 5.4</span>
+              </h3>
               <p className="text-sm"><strong>Extensión temporal:</strong> {AUDIT_ISO19011_FRAMEWORK.extensionAndResources.duration}</p>
               <p className="text-sm"><strong>Métodos de auditoría:</strong> {AUDIT_ISO19011_FRAMEWORK.extensionAndResources.methods}</p>
               <ul className="space-y-1.5 text-sm pt-2 hairline-t" style={{ color: 'var(--ink-secondary)' }}>
                 {AUDIT_ISO19011_FRAMEWORK.extensionAndResources.resources.map((res, i) => (
-                  <li key={i}>• {res}</li>
+                  <li key={i}>• <FormattedText text={res} /></li>
                 ))}
               </ul>
               <p className="text-xs pt-2" style={{ color: 'var(--ink-muted)' }}>
-                Responsable de gestión del programa documentado en ficha <strong>FIPT-RRHH-RPAUD-04</strong>.
+                Responsable de gestión del programa documentado en ficha <span className="pill-code">FIPT-RRHH-RPAUD-04</span>.
               </p>
             </div>
           )}
@@ -302,16 +311,16 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
               </thead>
               <tbody>
                 {visibleActivities.map((act) => (
-                  <tr key={act.n} className="hairline-b hover:bg-black/[0.02]">
+                  <tr key={act.n} className="hairline-b row-hover">
                     <td className="py-2 px-3 font-mono font-bold align-top">{act.n}</td>
                     <td className="py-2 px-3 whitespace-nowrap align-top">
                       <div className="font-semibold">{act.date}</div>
                       <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>{act.time}</div>
                     </td>
                     <td className="py-2 px-3 font-semibold align-top">{act.activity}</td>
-                    <td className="py-2 px-3 align-top" style={{ color: 'var(--ink-secondary)' }}>{act.check}</td>
+                    <td className="py-2 px-3 align-top" style={{ color: 'var(--ink-secondary)' }}><FormattedText text={act.check} /></td>
                     <td className="py-2 px-3 text-xs align-top" style={{ color: 'var(--ink-muted)' }}>{act.auditee}</td>
-                    <td className="py-2 px-3 font-mono text-xs whitespace-nowrap align-top">{act.criteria}</td>
+                    <td className="py-2 px-3 text-xs whitespace-nowrap align-top"><FormattedText text={act.criteria} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -405,12 +414,12 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
                       <td className="py-2.5 px-3 font-mono font-bold align-top">{item.n}</td>
                       <td className="py-2.5 px-3 align-top">
                         <div className="font-semibold">{item.stage}</div>
-                        <div className="font-mono text-xs" style={{ color: 'var(--ink-muted)' }}>{item.criteria}</div>
+                        <div className="text-xs mt-1"><FormattedText text={item.criteria} /></div>
                       </td>
                       <td className="py-2.5 px-3 align-top">
                         <div className="font-medium">{item.question}</div>
                         <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>
-                          Evidencia: {item.evidence}
+                          Evidencia: <FormattedText text={item.evidence} />
                         </div>
                       </td>
                       <td className="py-2.5 px-3 align-top">

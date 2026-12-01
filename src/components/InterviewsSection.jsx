@@ -1,5 +1,6 @@
 import { ArrowUpRight, MessageSquareQuote } from 'lucide-react';
 import { INTERVIEWS_SUMMARY } from '../data/tfiData.js';
+import { FormattedText } from './InlineBadges.jsx';
 
 export default function InterviewsSection({ onOpenSupport }) {
   return (
@@ -9,14 +10,14 @@ export default function InterviewsSection({ onOpenSupport }) {
       <div className="flex flex-wrap items-end justify-between gap-4 pb-6 hairline-b">
         <div>
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold uppercase tracking-wider mb-3"
-            style={{ backgroundColor: 'var(--green-brand)', color: 'var(--ink-primary)' }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold uppercase tracking-wider mb-3 border"
+            style={{ backgroundColor: 'var(--green-brand)', color: 'var(--ink-primary)', borderColor: 'var(--brand-border)' }}
           >
             <MessageSquareQuote className="w-3.5 h-3.5" />
-            <span>Acto 02 · Relevamiento y Entrevistas</span>
+            <span>Relevamiento</span>
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold">
-            Diagnóstico real: de la experiencia previa a la formalización
+            Entrevistas y diagnóstico
           </h2>
         </div>
         <p className="text-sm max-w-md" style={{ color: 'var(--ink-muted)' }}>
@@ -34,12 +35,14 @@ export default function InterviewsSection({ onOpenSupport }) {
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--ink-muted)' }}>
                 {block.tag}
               </p>
-              <h3 className="text-xl sm:text-2xl font-bold leading-snug">{block.title}</h3>
+              <h3 className="text-xl sm:text-2xl font-bold leading-snug">
+                <FormattedText text={block.title} />
+              </h3>
               <blockquote
                 className="pl-4 py-1 text-sm italic border-l-2"
                 style={{ borderColor: 'var(--green-border)', color: 'var(--ink-secondary)' }}
               >
-                {block.quote}
+                <FormattedText text={block.quote} />
               </blockquote>
             </div>
 
@@ -52,7 +55,7 @@ export default function InterviewsSection({ onOpenSupport }) {
                       className="mt-2 w-2 h-2 shrink-0"
                       style={{ backgroundColor: 'var(--green-brand)', border: '1px solid var(--border-strong)' }}
                     />
-                    <span>{point}</span>
+                    <span><FormattedText text={point} /></span>
                   </li>
                 ))}
               </ul>
@@ -75,7 +78,7 @@ export default function InterviewsSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('partes')}
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Partes Interesadas (§5)</span>
+            <span>Partes Interesadas</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
@@ -83,7 +86,7 @@ export default function InterviewsSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('foda')}
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>FODA (§6)</span>
+            <span>FODA</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
@@ -91,7 +94,7 @@ export default function InterviewsSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('riesgos')}
             className="btn-green inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Matriz Riesgos GRIE-SGC-RYO-01 (§7)</span>
+            <span>Riesgos y Oportunidades</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button
@@ -99,7 +102,7 @@ export default function InterviewsSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('politica')}
             className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Política de Calidad (§9.1)</span>
+            <span>Política de la Calidad</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>

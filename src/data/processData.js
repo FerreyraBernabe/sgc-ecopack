@@ -9,8 +9,8 @@ export const PROCESS_HEADER = {
   scope:
     'Inicia con la recolección, clasificación y dosificación de recortes de papel según fórmula 50/30/20, abarca pulpado, ajuste, moldeo, control de peso húmedo, secado térmico en hornos, inspección final, prensado y empaque, hasta el almacenamiento paletizado (alcance del TFI).',
   records: [
-    { code: 'REG-PYM-PDI-01', name: 'Planilla de producción diaria', retention: 'Digital · 3 años' },
-    { code: 'REG-PYM-CCAL-01', name: 'Registro de control de calidad', retention: 'Digital · 3 años' },
+    { code: 'REG-PYM-PDI-01', name: 'Planilla de producción diaria', retention: 'Digital (3 años)' },
+    { code: 'REG-PYM-CCAL-01', name: 'Registro de control de calidad', retention: 'Digital (3 años)' },
   ],
   kpis: ['FIIN-PYM-MHCONF-01 (≥ 95%)', 'FIIN-PYM-AMR-01 (≥ 80%)', 'FIIN-PYM-CPROD-01 (≥ 90%)', 'FIIN-PYM-DISP-01 (≥ 90%)'],
 };
@@ -64,7 +64,7 @@ export const PROCESS_STAGES = [
     equipment: 'Moldes de succión (30 cavidades) y balanza electrónica',
     timing: 'En cada ciclo de formación',
     critical: true,
-    controlLabel: 'Punto de Control Crítico #1 · ISO §8.5.1 / §8.6',
+    controlLabel: 'Punto de Control Crítico 1 (ISO 9001: 8.5.1 / 8.6)',
     description:
       'Los moldes de succión forman el maple húmedo de 30 cavidades. Antes de enviarlo al horno se pesa en balanza electrónica para evitar consumir gas natural en piezas fuera de fórmula.',
     acceptance: 'Peso húmedo estándar: 250 g. Si difiere, retorna directo a la etapa 2 (reproceso 100%).',
@@ -77,7 +77,7 @@ export const PROCESS_STAGES = [
     title: '5. Secado térmico',
     responsible: 'Producción y Mantenimiento',
     equipment: 'Cinta transportadora, carros de carga y 2 hornos a gas natural',
-    timing: '15 min a 280 °C · o 25 min a 180 °C',
+    timing: '15 min a 280 °C o 25 min a 180 °C',
     critical: false,
     description:
       'Las bandejas conformes de 250 g pasan por cinta transportadora hacia carros de secado que ingresan en los dos hornos alimentados a gas natural para evaporar el agua residual.',
@@ -92,10 +92,10 @@ export const PROCESS_STAGES = [
     equipment: 'Regla metálica, balanza y prensa compactadora',
     timing: 'Inmediatamente al salir del horno',
     critical: true,
-    controlLabel: 'Punto de Control Crítico #2 · ISO §8.6 / §8.7',
+    controlLabel: 'Punto de Control Crítico 2 (ISO 9001: 8.6 / 8.7)',
     description:
       'Se verifican dimensiones, peso seco e integridad estética y estructural. Las unidades aprobadas ingresan a la prensa compactadora para lograr uniformidad de apilado.',
-    acceptance: '30 × 30 cm · Peso seco 100 g (± 5 g) · Sin agujeros, quemaduras ni humedad.',
+    acceptance: '30 × 30 cm, peso seco 100 g (± 5 g), sin agujeros, quemaduras ni humedad.',
     reworkTarget: 'Humedad residual → reingresa al Horno (Etapa 5). Falla peso/dimensión/agujeros → vuelve a Pulpado (Etapa 2).',
   },
   {
@@ -109,6 +109,6 @@ export const PROCESS_STAGES = [
     critical: false,
     description:
       'Los maples conformes se apilan en paquetes de 100 unidades atados con hilo (usando cúter de seguridad) y se estiban en pallets de 32 paquetes (3.200 maples/pallet) listos en depósito, asentando la producción diaria.',
-    acceptance: 'Paquetes de 100 u · Pallets de 3.200 u · Registro diario completo.',
+    acceptance: 'Paquetes de 100 u, pallets de 3.200 u, registro diario completo.',
   },
 ];

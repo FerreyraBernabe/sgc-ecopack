@@ -1,5 +1,5 @@
 // Bloque 5 (Pilar 3): Acciones Correctivas y Seguimiento de Hallazgos
-// Fuentes: REG-SGC-HALL-01, REG-SGC-NC-01, REG-SGC-OBS-01 y MAT-SGC-RYSH-01 (ISO 9001:2015 §10.2)
+// Fuentes: REG-SGC-HALL-01, REG-SGC-NC-01, REG-SGC-OBS-01 y MAT-SGC-RYSH-01 (ISO 9001:2015 ap. 10.2)
 
 export const FINDINGS_INITIAL = [
   {
@@ -9,7 +9,7 @@ export const FINDINGS_INITIAL = [
     detectedBy: 'Auditor Interno',
     origin: 'Auditoría interna',
     type: 'No conformidad',
-    requirement: 'ISO 9001:2015 §4.4 (4.4.2) y §7.5 Información Documentada',
+    requirement: 'ISO 9001:2015 (4.4.2 y 7.5) Información Documentada',
     brief: 'Ausencia de documentación formal del proceso.',
     description:
       'Durante el relevamiento inicial se identificó que el proceso de fabricación de maples de huevo no cuenta con fichas de proceso y procedimiento formalmente documentadas. El personal desarrolla sus actividades basándose en su experiencia previa.',
@@ -61,7 +61,7 @@ export const FINDINGS_INITIAL = [
     detectedBy: 'Auditor Interno',
     origin: 'Auditoría interna',
     type: 'Observación',
-    requirement: 'ISO 9001:2015 §8.5.2 Identificación y trazabilidad',
+    requirement: 'ISO 9001:2015 (8.5.2) Identificación y trazabilidad',
     brief: 'Ausencia de etiquetado e identificación de lotes y pallets.',
     description:
       'Durante la inspección del depósito se identificó que los lotes y pallets de maples de huevo no cuentan con etiquetas de identificación, lo que dificulta su trazabilidad.',

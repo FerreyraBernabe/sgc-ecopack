@@ -29,6 +29,8 @@
 }
 
 :root {
+  color-scheme: light;
+
   /* // Fondos generales (cambiá --bg-page a #FFFFFF si preferís fondo blanco puro) */
   --bg-page: #FCF5D2;
   --bg-surface: #FFFDF4;
@@ -56,6 +58,7 @@
   /* // Líneas divisoras finas entre secciones, tablas y esquemas */
   --border-hairline: rgba(16, 27, 36, 0.16);
   --border-strong: #101B24;
+  --brand-border: #101B24;
 
   /* // Estados semánticos para Auditoría (LV), Riesgos (GRIE) y Hallazgos (MAT) */
   --ok-bg: #D7F0C2;
@@ -65,9 +68,109 @@
   --err-bg: #F2C4BE;
   --err-ink: #721E18;
 
+  /* // Controles nativos, hover de tablas y bloque JSON */
+  --accent-control: #357A29;
+  --row-hover: rgba(16, 27, 36, 0.03);
+  --code-bg: #101B24;
+  --code-ink: #E3F4C8;
+
+  /* // Píldoras resaltadas para normas/apartados ISO y códigos de papeles de trabajo */
+  --pill-norm-bg: #DCEAF2;
+  --pill-norm-ink: #0F2B3C;
+  --pill-norm-border: #6A90A8;
+  --pill-code-bg: #DFF4C2;
+  --pill-code-ink: #174415;
+  --pill-code-border: #5EA124;
+
+  /* // Colores más saturados/brillantes para las 4 tarjetas FODA y efecto hover */
+  --foda-f-bg: #B5EC8A;
+  --foda-f-hover: #A2E56E;
+  --foda-f-border: #4D9A1E;
+  --foda-o-bg: #AEE8EE;
+  --foda-o-hover: #93DCE5;
+  --foda-o-border: #1C8E9E;
+  --foda-d-bg: #FBE07D;
+  --foda-d-hover: #F7D459;
+  --foda-d-border: #C48A08;
+  --foda-a-bg: #F8ABA4;
+  --foda-a-hover: #F4938B;
+  --foda-a-border: #C83E35;
+  --foda-shadow: rgba(16, 27, 36, 0.22);
+
   /* // Tipografías activas (se actualizan desde el selector de fuentes en pantalla) */
   --font-display: 'Ranade', system-ui, sans-serif;
   --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+/* // Propuesta de modo oscuro basada en la paleta clara (#101B24 + #97DE50 + #FCF5D2) */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* // Fondos derivados de --ink-primary (#101B24) del modo claro */
+  --bg-page: #101B24;
+  --bg-surface: #172530;
+  --bg-surface-alt: #1E303D;
+
+  /* // Textos derivados de la crema cálida del modo claro, suavizados para lectura prolongada */
+  --ink-primary: #F5EFD6;
+  --ink-secondary: #CDD8E0;
+  --ink-muted: #93A5B2;
+
+  /* // Verdes de identidad: verde bosque profundo en banners y borde lima Ecopack */
+  --green-brand: #214B1E;
+  --green-soft: #1B3622;
+  --green-border: #72BC2F;
+
+  /* // Botones principales mantienen el verde Ecopack luminoso para destacar acciones clave */
+  --btn-bg: #97DE50;
+  --btn-bg-hover: #A9E76A;
+  --btn-text: #101B24;
+  --btn-active-bg: #357A29;
+  --btn-active-text: #FCF5D2;
+  --btn-secondary-bg: #1D3A24;
+  --btn-secondary-hover: #284E31;
+
+  /* // Divisores y bordes adaptados a superficie oscura */
+  --border-hairline: rgba(245, 239, 214, 0.16);
+  --border-strong: rgba(245, 239, 214, 0.42);
+  --brand-border: #72BC2F;
+
+  /* // Estados semánticos invertidos con buen contraste */
+  --ok-bg: #1B3B1E;
+  --ok-ink: #A8EC8A;
+  --warn-bg: #3D2E0C;
+  --warn-ink: #F5CE6E;
+  --err-bg: #421B19;
+  --err-ink: #F7ABA3;
+
+  /* // Controles nativos, hover de tablas y bloque JSON */
+  --accent-control: #97DE50;
+  --row-hover: rgba(151, 222, 80, 0.06);
+  --code-bg: #091016;
+  --code-ink: #C5F09B;
+
+  /* // Píldoras resaltadas para normas/apartados ISO y códigos de papeles de trabajo */
+  --pill-norm-bg: #193547;
+  --pill-norm-ink: #A9DBFA;
+  --pill-norm-border: #4E8AB0;
+  --pill-code-bg: #1B3F21;
+  --pill-code-ink: #B7F28B;
+  --pill-code-border: #70BD30;
+
+  /* // Colores más saturados/brillantes para las 4 tarjetas FODA y efecto hover */
+  --foda-f-bg: #1E5425;
+  --foda-f-hover: #276B30;
+  --foda-f-border: #5CD04D;
+  --foda-o-bg: #134A57;
+  --foda-o-hover: #1A6070;
+  --foda-o-border: #3CC5D8;
+  --foda-d-bg: #5B410B;
+  --foda-d-hover: #705110;
+  --foda-d-border: #F2BA36;
+  --foda-a-bg: #5E201D;
+  --foda-a-hover: #752925;
+  --foda-a-border: #EE6E64;
+  --foda-shadow: rgba(0, 0, 0, 0.48);
 }
 
 /* // Combinaciones disponibles en el selector de fuentes */
@@ -99,7 +202,7 @@ html[data-font='ranade-only'] {
 /* // Estilos base del documento */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 108px;
 }
 
 body {
@@ -109,6 +212,12 @@ body {
   font-family: var(--font-body);
   line-height: 1.62;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+option {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
 }
 
 h1, h2, h3, h4, .font-display {
@@ -160,4 +269,61 @@ strong, b {
 }
 .hairline-all {
   border: 1px solid var(--border-hairline);
+}
+.row-hover:hover {
+  background-color: var(--row-hover);
+}
+
+/* // Píldoras redondeadas y resaltadas para normas ISO / apartados y códigos de papeles de trabajo */
+.pill-norm {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.08rem 0.55rem;
+  font-size: 0.88em;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.35;
+  letter-spacing: 0;
+  vertical-align: baseline;
+  background-color: var(--pill-norm-bg);
+  color: var(--pill-norm-ink);
+  border: 1px solid var(--pill-norm-border);
+}
+
+.pill-code {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.08rem 0.55rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86em;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.35;
+  letter-spacing: 0;
+  vertical-align: baseline;
+  background-color: var(--pill-code-bg);
+  color: var(--pill-code-ink);
+  border: 1px solid var(--pill-code-border);
+}
+
+/* // Variante cuando la píldora está dentro de un banner verde sólido */
+.pill-on-brand {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+/* // Tarjetas FODA con color vibrante y elevación suave al pasar el cursor */
+.foda-card {
+  background-color: var(--foda-bg);
+  border: 1.5px solid var(--foda-border);
+  color: var(--ink-primary);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+.foda-card:hover {
+  background-color: var(--foda-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px -4px var(--foda-shadow);
 }

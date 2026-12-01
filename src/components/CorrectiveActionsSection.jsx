@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ClipboardList, FilePlus2, GitCommitHorizontal } from 'lucide-react';
 import { FINDING_STATUSES } from '../data/actionsData.js';
+import { FormattedText } from './InlineBadges.jsx';
 
 export default function CorrectiveActionsSection({
   findings,
@@ -22,7 +23,7 @@ export default function CorrectiveActionsSection({
     detectedBy: 'Auditor Interno',
     origin: 'Auditoría interna',
     type: 'No conformidad',
-    requirement: 'ISO 9001:2015 §8.5.1',
+    requirement: 'ISO 9001:2015 (8.5.1)',
     brief: '',
     description: '',
     evidence: '',
@@ -71,9 +72,9 @@ export default function CorrectiveActionsSection({
 
   // Estilo de criticidad I x P (1-2 Bajo, 3-4 Medio, 6-9 Alto)
   const getCritLabel = (val) => {
-    if (val <= 2) return { text: `${val} · Baja`, style: { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' } };
-    if (val <= 4) return { text: `${val} · Media`, style: { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' } };
-    return { text: `${val} · Alta`, style: { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' } };
+    if (val <= 2) return { text: `${val} - Baja`, style: { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' } };
+    if (val <= 4) return { text: `${val} - Media`, style: { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' } };
+    return { text: `${val} - Alta`, style: { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' } };
   };
 
   // Envío del formulario para agregar el nuevo hallazgo a MAT-SGC-RYSH-01
@@ -152,30 +153,28 @@ export default function CorrectiveActionsSection({
         };
 
   return (
-    /* Acto 5 (Pilar Central 03): Acciones Correctivas y Seguimiento (ISO 9001 §10.2) */
+    /* Acto 5 (Pilar Central 03): Acciones Correctivas y Seguimiento (ISO 9001 ap. 10.2) */
     <section id="acciones" className="py-12 hairline-b">
       {/* Banner superior destacado del Pilar 3 en verde de marca */}
       <div
         className="p-5 sm:p-6 mb-8 border"
-        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--border-strong)' }}
+        style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
             <GitCommitHorizontal className="w-4 h-4" />
-            <span>Acto 05 · Pilar Central 03 · Acciones Correctivas</span>
+            <span>Pilar 3: Acciones Correctivas</span>
           </span>
-          <span
-            className="font-mono text-xs font-bold px-2 py-0.5 border"
-            style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }}
-          >
-            REG-SGC-HALL-01 · MAT-SGC-RYSH-01
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="pill-code pill-on-brand text-xs">REG-SGC-HALL-01</span>
+            <span className="pill-code pill-on-brand text-xs">MAT-SGC-RYSH-01</span>
+          </div>
         </div>
         <h2 className="text-3xl sm:text-4xl font-bold">
-          Tratamiento de Hallazgos, Causa Raíz (5 Porqués) y Seguimiento
+          Acciones Correctivas
         </h2>
         <p className="text-sm sm:text-base mt-2 max-w-4xl">
-          Ciclo completo de mejora (§10.2): nunca se pasa directo a la corrección sin analizar la{' '}
+          Ciclo completo de mejora según <FormattedText text="ISO 9001, ap. 10.2" onBrand />: nunca se pasa directo a la corrección sin analizar la{' '}
           <strong>causa raíz</strong>. Los dos hallazgos reales relevados en auditoría se gestionan en fichas
           integrales de 5 bloques y se centralizan en la matriz de seguimiento.
         </p>
@@ -184,10 +183,11 @@ export default function CorrectiveActionsSection({
       {/* Sub-bloque A: Matriz centralizada de hallazgos (MAT-SGC-RYSH-01) */}
       <div className="mb-8 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ClipboardList className="w-4 h-4" />
-            <h3 className="text-lg sm:text-xl font-bold">
-              Matriz de Registro y Seguimiento (MAT-SGC-RYSH-01)
+            <h3 className="text-lg sm:text-xl font-bold flex flex-wrap items-center gap-2">
+              <span>Matriz de Hallazgos</span>
+              <span className="pill-code text-xs">MAT-SGC-RYSH-01</span>
             </h3>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -220,7 +220,7 @@ export default function CorrectiveActionsSection({
               <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
                 <th className="py-2.5 px-3 font-bold">Código</th>
                 <th className="py-2.5 px-3 font-bold">Tipo</th>
-                <th className="py-2.5 px-3 font-bold">Descripción breve</th>
+                <th className="py-2.5 px-3 font-bold min-w-[230px]">Descripción breve</th>
                 <th className="py-2.5 px-3 font-bold">Criticidad</th>
                 <th className="py-2.5 px-3 font-bold">Fechas clave</th>
                 <th className="py-2.5 px-3 font-bold">Estado</th>
@@ -237,11 +237,15 @@ export default function CorrectiveActionsSection({
                     className="hairline-b transition-colors"
                     style={isSelected ? { backgroundColor: 'var(--green-soft)' } : undefined}
                   >
-                    <td className="py-2.5 px-3 font-mono font-bold align-top">{f.code}</td>
+                    <td className="py-2.5 px-3 align-top whitespace-nowrap">
+                      <span className="pill-code text-xs">{f.code}</span>
+                    </td>
                     <td className="py-2.5 px-3 align-top">{f.type}</td>
                     <td className="py-2.5 px-3 align-top">
                       <div className="font-semibold">{f.brief}</div>
-                      <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>{f.requirement}</div>
+                      <div className="text-xs mt-1" style={{ color: 'var(--ink-muted)' }}>
+                        <FormattedText text={f.requirement} />
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 align-top whitespace-nowrap">
                       <span className="px-2 py-0.5 text-xs font-bold" style={crit.style}>
@@ -295,12 +299,15 @@ export default function CorrectiveActionsSection({
           {/* Cabecera del caso seleccionado */}
           <div className="flex flex-wrap items-start justify-between gap-4 pb-4 hairline-b">
             <div>
-              <span className="font-mono text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>
-                Ficha Integral REG-SGC-HALL-01 · {activeFinding.code}
-              </span>
+              <div className="text-xs font-bold uppercase flex flex-wrap items-center gap-1.5" style={{ color: 'var(--ink-muted)' }}>
+                <span>Ficha</span>
+                <span className="pill-code">{activeFinding.code}</span>
+                <span className="pill-code">REG-SGC-HALL-01</span>
+              </div>
               <h3 className="text-2xl font-bold mt-1">{activeFinding.brief}</h3>
-              <p className="text-xs sm:text-sm mt-1" style={{ color: 'var(--ink-secondary)' }}>
-                <strong>Requisito:</strong> {activeFinding.requirement} · <strong>Área:</strong> {activeFinding.area}
+              <p className="text-xs sm:text-sm mt-1 flex flex-wrap items-center gap-x-4 gap-y-1" style={{ color: 'var(--ink-secondary)' }}>
+                <span><strong>Requisito:</strong> <FormattedText text={activeFinding.requirement} /></span>
+                <span><strong>Área:</strong> {activeFinding.area}</span>
               </p>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
@@ -317,7 +324,7 @@ export default function CorrectiveActionsSection({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-4">
               <div>
-                <h4 className="text-sm font-bold uppercase tracking-wider mb-1">1. Descripción y Evidencia Objetiva</h4>
+                <h4 className="text-sm font-bold uppercase tracking-wider mb-1">1. Descripción y evidencia</h4>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>{activeFinding.description}</p>
                 <p className="text-xs mt-1.5" style={{ color: 'var(--ink-muted)' }}>
                   <strong>Evidencia:</strong> {activeFinding.evidence}
@@ -325,17 +332,18 @@ export default function CorrectiveActionsSection({
               </div>
 
               <div className="pt-3 hairline-t">
-                <h4 className="text-sm font-bold uppercase tracking-wider mb-1">2a. Corrección Inmediata (Contención)</h4>
+                <h4 className="text-sm font-bold uppercase tracking-wider mb-1">2a. Corrección inmediata</h4>
                 <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>{activeFinding.immediateAction}</p>
-                <p className="text-xs mt-1" style={{ color: 'var(--ink-muted)' }}>
-                  <strong>Responsable:</strong> {activeFinding.immediateResponsible} · <strong>Fecha prevista:</strong> {activeFinding.immediateDate}
+                <p className="text-xs mt-1 flex flex-wrap gap-x-4 gap-y-1" style={{ color: 'var(--ink-muted)' }}>
+                  <span><strong>Responsable:</strong> {activeFinding.immediateResponsible}</span>
+                  <span><strong>Fecha prevista:</strong> {activeFinding.immediateDate}</span>
                 </p>
               </div>
             </div>
 
             <div className="space-y-3 lg:pl-8 lg:border-l" style={{ borderColor: 'var(--border-hairline)' }}>
               <h4 className="text-sm font-bold uppercase tracking-wider">
-                2b. Análisis de Causa Raíz ({activeFinding.rcaMethod})
+                2b. Causa raíz ({activeFinding.rcaMethod})
               </h4>
               <ol className="space-y-1.5 text-xs sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
                 {activeFinding.rcaSteps.map((step, idx) => (
@@ -349,14 +357,14 @@ export default function CorrectiveActionsSection({
                 <p className="text-sm font-semibold mt-0.5">{activeFinding.rootCause}</p>
               </div>
               <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                <strong>Extensión potencial:</strong> {activeFinding.similarProcesses}
+                <strong>Extensión potencial:</strong> <FormattedText text={activeFinding.similarProcesses} />
               </p>
             </div>
           </div>
 
           {/* Bloque 3: Tabla del Plan de Acción Correctiva */}
           <div className="pt-4 hairline-t space-y-2">
-            <h4 className="text-sm font-bold uppercase tracking-wider">3. Plan de Acción Correctiva</h4>
+            <h4 className="text-sm font-bold uppercase tracking-wider">3. Plan de acción</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-xs sm:text-sm text-left border-collapse">
                 <thead>
@@ -371,7 +379,7 @@ export default function CorrectiveActionsSection({
                 <tbody>
                   {activeFinding.actionPlan.map((act, idx) => (
                     <tr key={idx} className="hairline-b">
-                      <td className="py-2 px-3 font-medium">{act.action}</td>
+                      <td className="py-2 px-3 font-medium"><FormattedText text={act.action} /></td>
                       <td className="py-2 px-3">{act.resp}</td>
                       <td className="py-2 px-3 font-mono whitespace-nowrap">{act.due}</td>
                       <td className="py-2 px-3" style={{ color: 'var(--ink-secondary)' }}>{act.evidence}</td>
@@ -386,27 +394,28 @@ export default function CorrectiveActionsSection({
           {/* Bloques 4 y 5: Verificación de eficacia, actualización de riesgos y payload JSON */}
           <div className="pt-4 hairline-t grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-2 text-sm">
-              <h4 className="text-sm font-bold uppercase tracking-wider">4 y 5. Verificación de Eficacia y Actualización SGC</h4>
+              <h4 className="text-sm font-bold uppercase tracking-wider">4 y 5. Verificación y cambios al SGC</h4>
               <p style={{ color: 'var(--ink-secondary)' }}>
                 <strong>Criterio:</strong> {activeFinding.verificationMethod}
               </p>
-              <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                <strong>Verificador:</strong> {activeFinding.verificationResponsible} · <strong>Fecha prevista:</strong>{' '}
-                {activeFinding.plannedVerificationDate} · <strong>Eficacia:</strong> {activeFinding.efficacy}
+              <p className="text-xs flex flex-wrap gap-x-4 gap-y-1" style={{ color: 'var(--ink-muted)' }}>
+                <span><strong>Verificador:</strong> {activeFinding.verificationResponsible}</span>
+                <span><strong>Fecha prevista:</strong> {activeFinding.plannedVerificationDate}</span>
+                <span><strong>Eficacia:</strong> {activeFinding.efficacy}</span>
               </p>
               <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                <strong>Cambios al SGC:</strong> {activeFinding.sgcChanges}
+                <strong>Cambios al SGC:</strong> <FormattedText text={activeFinding.sgcChanges} />
               </p>
             </div>
 
             {/* Vista previa JSON preparada para la futura API REST */}
             <div className="lg:col-span-5">
               <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--ink-muted)' }}>
-                Estructura JSON (contrato base para futura API)
+                Contrato JSON para futura API
               </p>
               <pre
                 className="p-3 text-xs font-mono overflow-x-auto border"
-                style={{ backgroundColor: '#101B24', color: '#E3F4C8', borderColor: 'var(--border-strong)' }}
+                style={{ backgroundColor: 'var(--code-bg)', color: 'var(--code-ink)', borderColor: 'var(--border-strong)' }}
               >
                 {JSON.stringify(apiPreviewPayload, null, 2)}
               </pre>
@@ -423,10 +432,10 @@ export default function CorrectiveActionsSection({
           style={{ backgroundColor: 'var(--bg-surface)' }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
-            <h3 className="text-xl font-bold">Alta de Hallazgo · Formulario REG-SGC-HALL-01</h3>
+            <h3 className="text-xl font-bold">Registrar nuevo hallazgo</h3>
             {draftFromAudit && (
-              <span className="px-2 py-0.5 text-xs font-bold" style={{ backgroundColor: 'var(--green-soft)' }}>
-                Precargado desde LV-SGC-AUDMH-01 ítem #{draftFromAudit.n}
+              <span className="px-2 py-0.5 text-xs font-bold inline-flex flex-wrap items-center gap-1.5" style={{ backgroundColor: 'var(--green-soft)' }}>
+                <FormattedText text={`Precargado desde LV-SGC-AUDMH-01 ítem #${draftFromAudit.n}`} />
               </span>
             )}
           </div>
@@ -464,9 +473,9 @@ export default function CorrectiveActionsSection({
                 className="w-full px-2.5 py-1.5 border"
                 style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-page)' }}
               >
-                <option value={1}>1 · Bajo</option>
-                <option value={2}>2 · Medio</option>
-                <option value={3}>3 · Alto</option>
+                <option value={1}>1 - Bajo</option>
+                <option value={2}>2 - Medio</option>
+                <option value={3}>3 - Alto</option>
               </select>
             </div>
             <div>
@@ -477,9 +486,9 @@ export default function CorrectiveActionsSection({
                 className="w-full px-2.5 py-1.5 border"
                 style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-page)' }}
               >
-                <option value={1}>1 · Baja</option>
-                <option value={2}>2 · Media</option>
-                <option value={3}>3 · Alta</option>
+                <option value={1}>1 - Baja</option>
+                <option value={2}>2 - Media</option>
+                <option value={3}>3 - Alta</option>
               </select>
             </div>
           </div>
@@ -543,8 +552,9 @@ export default function CorrectiveActionsSection({
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <button type="submit" className="btn-green px-4 py-2 text-sm cursor-pointer">
-              Agregar a Matriz MAT-SGC-RYSH-01
+            <button type="submit" className="btn-green px-4 py-2 text-sm cursor-pointer inline-flex items-center gap-2">
+              <span>Agregar a Matriz</span>
+              <span className="pill-code pill-on-brand text-xs">MAT-SGC-RYSH-01</span>
             </button>
             <button
               type="button"
