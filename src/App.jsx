@@ -29,6 +29,8 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('empresa');
   // Pestaña abierta en el panel lateral de respaldos (null = cerrado)
   const [supportTab, setSupportTab] = useState(null);
+  // Porcentaje de avance de lectura para la barra sutil del encabezado
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   // Estado compartido entre Auditoría Interna (LV-SGC-AUDMH-01) y Acciones Correctivas (MAT-SGC-RYSH-01)
   const [checklist, setChecklist] = useState(AUDIT_CHECKLIST_INITIAL);
@@ -195,6 +197,35 @@ export default function App() {
     setFindings((prev) => prev.map((f) => (f.code === code ? { ...f, status: newStatus } : f)));
   };
 
+  // Sincroniza la barra de progreso de lectura al hacer scroll
+  useEffect(() => {
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      setScrollProgress(pct);
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, []);
+
+  // Navega suavemente a una sección compensando la altura de la barra fija
+  const handleNavigateSection = (sectionId) => {
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    const header = document.querySelector('header');
+    const offset = (header ? header.getBoundingClientRect().height : 96) + 10;
+    const targetY =
+      sectionId === STAGE_IDS[0] ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
+    setActiveSection(sectionId);
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
   // Agrega un hallazgo nuevo (o reemplaza si coincide código) y lo selecciona
   const handleAddFinding = (newFinding) => {
     setFindings((prev) => {
@@ -214,12 +245,13 @@ export default function App() {
         onChangeFont={setActiveFont}
         activeSection={activeSection}
         onOpenSupport={setSupportTab}
+        scrollProgress={scrollProgress}
       />
 
       {/* Contenedor principal con los 5 actos de la exposición */}
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 flex-1">
         <HeroCompany onOpenSupport={setSupportTab} />
-        <InterviewsSection onOpenSupport={setSupportTab} />
+        <InterviewsSection onOpenSupport={setSupportTab} onNavigateSection={handleNavigateSection} />
         <ProcessSection onOpenSupport={setSupportTab} />
         <AuditSection
           checklist={checklist}
@@ -244,6 +276,7 @@ export default function App() {
         openTab={supportTab}
         onSelectTab={setSupportTab}
         onClose={() => setSupportTab(null)}
+        onNavigateSection={handleNavigateSection}
       />
     </div>
   );

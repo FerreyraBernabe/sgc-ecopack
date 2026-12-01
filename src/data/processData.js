@@ -1,18 +1,43 @@
 // Bloque 3 (Pilar 1): Proceso y Procedimiento de Producción de Maples de Huevo
 // Fuentes: PROC-PYM-PMH-01 y PROD-PYM-PMH-01 (Alcance hasta almacenamiento en pallets)
+import { DOC_CODES as C, DOC_URLS as U } from './docCodes.js';
 
 export const PROCESS_HEADER = {
-  procCode: 'PROC-PYM-PMH-01',
-  prodCode: 'PROD-PYM-PMH-01',
+  procCode: C.PROCESS_SHEET,
+  prodCode: C.PROCEDURE,
   name: 'Producción de Maples de Huevo',
   owner: 'Encargado de Producción y Mantenimiento',
   scope:
     'Inicia con la recolección, clasificación y dosificación de recortes de papel según fórmula 50/30/20, abarca pulpado, ajuste, moldeo, control de peso húmedo, secado térmico en hornos, inspección final, prensado y empaque, hasta el almacenamiento paletizado (alcance del TFI).',
   records: [
-    { code: 'REG-PYM-PDI-01', name: 'Planilla de producción diaria', retention: 'Digital (3 años)' },
-    { code: 'REG-PYM-CCAL-01', name: 'Registro de control de calidad', retention: 'Digital (3 años)' },
+    { code: C.REG_DAILY, name: 'Planilla de producción diaria', retention: 'Digital (3 años)' },
+    { code: C.REG_QUALITY, name: 'Registro de control de calidad', retention: 'Digital (3 años)' },
   ],
-  kpis: ['FIIN-PYM-MHCONF-01 (≥ 95%)', 'FIIN-PYM-AMR-01 (≥ 80%)', 'FIIN-PYM-CPROD-01 (≥ 90%)', 'FIIN-PYM-DISP-01 (≥ 90%)'],
+  kpis: [
+    `${C.FIIN_CONF} (≥ 95%)`,
+    `${C.FIIN_MERMAS} (≥ 80%)`,
+    `${C.FIIN_PROD} (≥ 90%)`,
+    `${C.FIIN_DISP} (≥ 90%)`,
+  ],
+  links: {
+    bpmnProcess: U.BPMN_PROCESS,
+    bpmnSubprocess: U.BPMN_SUBPROCESS,
+    processSheet: U.PROCESS_SHEET,
+    procedure: U.PROCEDURE,
+  },
+};
+
+export const PROCESS_SUBPROCESS = {
+  title: 'Subproceso de Salidas No Conformes',
+  isoRef: 'ISO 9001:2015 (4.4, 8.1 y 8.7)',
+  summary:
+    'Modelado BPMN específico para el tratamiento controlado de bandejas fuera de especificación sin generar desperdicio industrial: separación inmediata, clasificación del desvío y destino de reproceso (retorno a cuba de pulpado o reingreso a horno).',
+  routes: [
+    'Peso húmedo distinto de 250 g (Etapa 4) → Retorno directo a cuba de pulpado (Etapa 2) antes de consumir gas natural.',
+    'Humedad residual tras secado (Etapa 6) → Reingreso controlado a hornos de secado (Etapa 5).',
+    'Desvío de peso seco (fuera de 95–105 g), medida (≠ 30×30 cm) o integridad → Descarte reutilizable a cuba de pulpado (Etapa 2, scrap cero).',
+  ],
+  bpmnUrl: U.BPMN_SUBPROCESS,
 };
 
 export const PROCESS_STAGES = [
@@ -96,7 +121,8 @@ export const PROCESS_STAGES = [
     description:
       'Se verifican dimensiones, peso seco e integridad estética y estructural. Las unidades aprobadas ingresan a la prensa compactadora para lograr uniformidad de apilado.',
     acceptance: '30 × 30 cm, peso seco 100 g (± 5 g), sin agujeros, quemaduras ni humedad.',
-    reworkTarget: 'Humedad residual → reingresa al Horno (Etapa 5). Falla peso/dimensión/agujeros → vuelve a Pulpado (Etapa 2).',
+    reworkTarget:
+      'Humedad residual → reingresa al Horno (Etapa 5). Falla peso/dimensión/agujeros → vuelve a Pulpado (Etapa 2).',
   },
   {
     step: 7,
@@ -104,7 +130,7 @@ export const PROCESS_STAGES = [
     shortLines: ['Atado (100 u)', 'y pallet (3.200)'],
     title: '7. Salida: atado, paletizado y registro',
     responsible: 'Producción y Mantenimiento',
-    equipment: 'Cúter de seguridad, hilo, pallets y planilla digital REG-PYM-PDI-01',
+    equipment: `Cúter de seguridad, hilo, pallets y planilla digital ${C.REG_DAILY}`,
     timing: 'Post-prensado, hasta almacenamiento',
     critical: false,
     description:

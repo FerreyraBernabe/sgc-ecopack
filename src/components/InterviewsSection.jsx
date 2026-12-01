@@ -1,8 +1,9 @@
 import { ArrowUpRight, MessageSquareQuote } from 'lucide-react';
 import { INTERVIEWS_SUMMARY } from '../data/tfiData.js';
 import { FormattedText } from './InlineBadges.jsx';
+import PhvaCycle from './PhvaCycle.jsx';
 
-export default function InterviewsSection({ onOpenSupport }) {
+export default function InterviewsSection({ onOpenSupport, onNavigateSection }) {
   return (
     /* Acto 2: Síntesis de entrevistas con Ecopack S.A. y diagnóstico real del SGC */
     <section id="entrevistas" className="py-12 hairline-b">
@@ -107,6 +108,9 @@ export default function InterviewsSection({ onOpenSupport }) {
           </button>
         </div>
       </div>
+
+      {/* Puente interactivo del Ciclo PHVA conectando Planificar, Hacer, Verificar y Actuar */}
+      <PhvaCycle onOpenSupport={onOpenSupport} onNavigateSection={onNavigateSection} />
     </section>
   );
 }

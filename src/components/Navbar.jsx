@@ -18,7 +18,15 @@ const NAV_ITEMS = [
   { href: '#acciones', label: '5. Acciones Correctivas', core: true },
 ];
 
-export default function Navbar({ theme, onToggleTheme, activeFont, onChangeFont, activeSection, onOpenSupport }) {
+export default function Navbar({
+  theme,
+  onToggleTheme,
+  activeFont,
+  onChangeFont,
+  activeSection,
+  onOpenSupport,
+  scrollProgress = 0,
+}) {
   const isDark = theme === 'dark';
 
   return (
@@ -118,6 +126,13 @@ export default function Navbar({ theme, onToggleTheme, activeFont, onChangeFont,
             );
           })}
         </nav>
+      </div>
+      {/* Indicador discreto de avance de la exposición */}
+      <div className="h-[3px] w-full" style={{ backgroundColor: 'rgba(16, 27, 36, 0.14)' }} aria-hidden="true">
+        <div
+          className="h-full transition-[width] duration-150"
+          style={{ width: `${scrollProgress}%`, backgroundColor: 'var(--btn-bg)' }}
+        />
       </div>
     </header>
   );

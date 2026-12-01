@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { ArrowRight, CalendarCheck2, ClipboardCheck, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarCheck2, ClipboardCheck, ShieldCheck } from 'lucide-react';
 import {
+  AUDIT_DOC_LINKS,
   AUDIT_ISO19011_FRAMEWORK,
   AUDIT_PLAN_ACTIVITIES,
+  AUDIT_PLAN_META,
   AUDIT_PROGRAM_MILESTONES,
 } from '../data/auditData.js';
 import { FormattedText } from './InlineBadges.jsx';
+import { DOC_CODES as C } from '../data/docCodes.js';
 
 export default function AuditSection({ checklist, onUpdateChecklistItem, onResetChecklist, onDeriveFinding }) {
   // Pestaña activa dentro del bloque de Auditoría Interna: 'programa' | 'plan' | 'checklist'
@@ -17,8 +20,10 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
   // Filtro por resultado en la Lista de Verificación (29 ítems)
   const [checkFilter, setCheckFilter] = useState('Todas');
 
-  // Lista única de días del Plan de Auditoría
-  const uniqueDays = ['Todos', ...Array.from(new Set(AUDIT_PLAN_ACTIVITIES.map((a) => a.day)))];
+  // Lista única de jornadas del Plan de Auditoría
+  const onlyDays = Array.from(new Set(AUDIT_PLAN_ACTIVITIES.map((a) => a.day)));
+  const uniqueDays = ['Todos', ...onlyDays];
+  const activeDayIndex = onlyDays.indexOf(selectedDay);
 
   // Normaliza resultados cortos (NC / OBS) a sus nombres completos para conteo y selección
   const normalizeSelectValue = (val) => {
@@ -70,24 +75,54 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
         style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Pilar 2: Auditoría Interna</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Pilar 2: Auditoría Interna</span>
+            </span>
+            <span className="pill-norm pill-on-brand text-[11px] uppercase">Ciclo PHVA: Verificar</span>
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="pill-code pill-on-brand text-xs">PROG-SGC-AUDMH-01</span>
-            <span className="pill-code pill-on-brand text-xs">PLAN-SGC-AUDMH-01</span>
-            <span className="pill-code pill-on-brand text-xs">LV-SGC-AUDMH-01</span>
+            <span className="pill-code pill-on-brand text-xs">{C.AUDIT_PROGRAM}</span>
+            <span className="pill-code pill-on-brand text-xs">{C.AUDIT_PLAN}</span>
+            <span className="pill-code pill-on-brand text-xs">{C.AUDIT_CHECKLIST}</span>
           </div>
         </div>
-        <h2 className="text-3xl sm:text-4xl font-bold">
-          Auditoría Interna
-        </h2>
+        <h2 className="text-3xl sm:text-4xl font-bold">Auditoría Interna</h2>
         <p className="text-sm sm:text-base mt-2 max-w-4xl">
           Diseñado bajo <FormattedText text="ISO 19011:2018" onBrand /> sobre el proceso de Producción de Maples de Huevo: 3 hitos
           anuales integrales sin fragmentar <FormattedText text="cláusulas (4 a 10)" onBrand />, bloques horarios coordinados para no detener la
           línea y una lista de verificación de <strong>29 preguntas</strong> conectada con Acciones Correctivas.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a
+            href={AUDIT_DOC_LINKS.program}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+          >
+            <span>Programa Sheets</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href={AUDIT_DOC_LINKS.plan}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+          >
+            <span>Plan Sheets</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href={AUDIT_DOC_LINKS.checklist}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+          >
+            <span>Lista de Verificación Sheets</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
       </div>
 
       {/* Selector principal de herramientas de Auditoría Interna (botones verdes) */}
@@ -100,7 +135,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
           }`}
         >
           <CalendarCheck2 className="w-4 h-4" />
-          <span>1. Programa Anual 2027</span>
+          <span>1. Programa 2027</span>
         </button>
         <button
           type="button"
@@ -109,6 +144,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
             activeTab === 'plan' ? 'btn-green-active' : 'btn-green-soft'
           }`}
         >
+          <CalendarCheck2 className="w-4 h-4" />
           <span>2. Plan de Auditoría (28 actividades)</span>
         </button>
         <button
@@ -119,35 +155,35 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
           }`}
         >
           <ClipboardCheck className="w-4 h-4" />
-          <span>3. Lista de Verificación (29 ítems)</span>
+          <span>3. Lista de Verificación ({counts.nc} NC, {counts.obs} OBS)</span>
         </button>
       </div>
 
-      {/* VISTA 1: PROGRAMA ANUAL DE AUDITORÍAS Y MARCO ISO 19011 */}
+      {/* VISTA 1: PROGRAMA ANUAL 2027 + MARCO ISO 19011 */}
       {activeTab === 'programa' && (
         <div className="pt-6 space-y-6">
-          {/* Sub-filtros para navegar dentro de PROG-SGC-AUDMH-01 */}
+          {/* Sub-selector de apartados ISO 19011 del Programa */}
           <div className="flex flex-wrap gap-2">
             {[
-              ['hitos', 'Hitos 2027'],
-              ['objetivos', 'Objetivos ISO 19011: 5.2'],
-              ['riesgos', 'Riesgos y Oportunidades'],
-              ['recursos', 'Alcance y Recursos'],
+              ['hitos', 'Cronograma 2027 (3 hitos)'],
+              ['objetivos', 'Objetivos (ap. 5.2)'],
+              ['riesgos', 'Riesgos y Oportunidades (ap. 5.3)'],
+              ['recursos', 'Extensión y Recursos (ap. 5.4)'],
             ].map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setIsoSubTab(id)}
-                className={`px-3 py-1.5 text-xs cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 text-xs cursor-pointer ${
                   isoSubTab === id ? 'btn-green' : 'btn-green-soft'
                 }`}
               >
-                <FormattedText text={label} />
+                {label}
               </button>
             ))}
           </div>
 
-          {/* Sub-vista: Los 3 hitos anuales del Programa */}
+          {/* Sub-vista: Cronograma 2027 */}
           {isoSubTab === 'hitos' && (
             <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
               {AUDIT_PROGRAM_MILESTONES.map((m) => (
@@ -265,7 +301,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
                 ))}
               </ul>
               <p className="text-xs pt-2" style={{ color: 'var(--ink-muted)' }}>
-                Responsable de gestión del programa documentado en ficha <span className="pill-code">FIPT-RRHH-RPAUD-04</span>.
+                Responsable de gestión del programa documentado en ficha <span className="pill-code">{C.JOB_RPAUD}</span>.
               </p>
             </div>
           )}
@@ -275,7 +311,23 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
       {/* VISTA 2: PLAN DE AUDITORÍA INTERNA (28 ACTIVIDADES DEL 08/03 AL 16/03/2027) */}
       {activeTab === 'plan' && (
         <div className="pt-6 space-y-4">
-          {/* Filtro por jornada de auditoría */}
+          {/* Ficha resumen desplegable de datos generales del Plan (sincronizada con pagina1.html) */}
+          <details className="p-4 hairline-all text-xs sm:text-sm" style={{ backgroundColor: 'var(--bg-surface)' }}>
+            <summary className="cursor-pointer font-bold flex flex-wrap items-center justify-between gap-2">
+              <span>Datos generales del Plan ({AUDIT_PLAN_META.openingDate} al {AUDIT_PLAN_META.closingDate})</span>
+              <span className="text-xs font-normal" style={{ color: 'var(--ink-muted)' }}>7 jornadas, 28 actividades</span>
+            </summary>
+            <div className="mt-3 pt-3 hairline-t grid grid-cols-1 md:grid-cols-2 gap-3 text-xs" style={{ color: 'var(--ink-secondary)' }}>
+              <p><strong>Objetivo:</strong> <FormattedText text={AUDIT_PLAN_META.objective} /></p>
+              <p><strong>Alcance:</strong> {AUDIT_PLAN_META.scope}</p>
+              <p><strong>Equipo auditor:</strong> {AUDIT_PLAN_META.team}</p>
+              <p><strong>Criterios:</strong> <FormattedText text={AUDIT_PLAN_META.criteria} /></p>
+              <p><strong>Métodos:</strong> {AUDIT_PLAN_META.method}</p>
+              <p><strong>Ubicación y recursos:</strong> {AUDIT_PLAN_META.location} <FormattedText text={AUDIT_PLAN_META.resources} /></p>
+            </div>
+          </details>
+
+          {/* Filtro por jornada + navegación secuencial Día anterior / Día siguiente */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
               {uniqueDays.map((day) => (
@@ -291,9 +343,37 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
                 </button>
               ))}
             </div>
-            <span className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
-              Mostrando {visibleActivities.length} de {AUDIT_PLAN_ACTIVITIES.length} actividades
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedDay(activeDayIndex <= 0 ? onlyDays[0] : onlyDays[activeDayIndex - 1])
+                }
+                disabled={activeDayIndex === 0}
+                className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer disabled:opacity-40"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                <span>Día anterior</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedDay(
+                    activeDayIndex < 0
+                      ? onlyDays[0]
+                      : onlyDays[Math.min(onlyDays.length - 1, activeDayIndex + 1)]
+                  )
+                }
+                disabled={activeDayIndex === onlyDays.length - 1}
+                className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer disabled:opacity-40"
+              >
+                <span>Día siguiente</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+              <span className="text-xs font-semibold hidden sm:inline" style={{ color: 'var(--ink-muted)' }}>
+                {visibleActivities.length} / {AUDIT_PLAN_ACTIVITIES.length} act.
+              </span>
+            </div>
           </div>
 
           {/* Tabla técnica del Plan de Auditoría */}
@@ -329,7 +409,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
         </div>
       )}
 
-      {/* VISTA 3: LISTA DE VERIFICACIÓN INTERACTIVA DE 29 PREGUNTAS (LV-SGC-AUDMH-01) */}
+      {/* VISTA 3: LISTA DE VERIFICACIÓN INTERACTIVA DE 29 PREGUNTAS (LV-SGC-AUDMH-01, conservada tal como está en React) */}
       {activeTab === 'checklist' && (
         <div className="pt-6 space-y-5">
           {/* Resumen numérico en vivo del estado de los 29 ítems */}
@@ -367,7 +447,7 @@ export default function AuditSection({ checklist, onUpdateChecklistItem, onReset
             <div className="flex flex-wrap gap-1.5">
               {[
                 ['Todas', `Todas (${counts.total})`],
-                ['Hallazgos', `Hallazgos (${counts.nc + counts.obs})`],
+                ['Hallazgos', `Hallazgos (${counts.nc + counts.obs + counts.opm})`],
                 ['Conforme', `Conformes (${counts.conforme})`],
                 ['Sin evaluar', `Sin evaluar (${counts.pending})`],
               ].map(([key, label]) => (

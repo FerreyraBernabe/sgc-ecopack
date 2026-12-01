@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, Calculator, CheckCircle2, Cog, RotateCcw, SlidersHorizontal } from 'lucide-react';
-import { PROCESS_HEADER, PROCESS_STAGES } from '../data/processData.js';
+import { ArrowUpRight, Calculator, CheckCircle2, Cog, GitBranch, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { PROCESS_HEADER, PROCESS_STAGES, PROCESS_SUBPROCESS } from '../data/processData.js';
 import { FormattedText } from './InlineBadges.jsx';
 
 export default function ProcessSection({ onOpenSupport }) {
@@ -65,10 +65,13 @@ export default function ProcessSection({ onOpenSupport }) {
         style={{ backgroundColor: 'var(--green-brand)', borderColor: 'var(--brand-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
-            <Cog className="w-4 h-4" />
-            <span>Pilar 1: Procesos y Procedimientos</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest">
+              <Cog className="w-4 h-4" />
+              <span>Pilar 1: Procesos y Procedimientos</span>
+            </span>
+            <span className="pill-norm pill-on-brand text-[11px] uppercase">Ciclo PHVA: Hacer</span>
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="pill-code pill-on-brand text-xs">{PROCESS_HEADER.procCode}</span>
             <span className="pill-code pill-on-brand text-xs">{PROCESS_HEADER.prodCode}</span>
@@ -78,6 +81,35 @@ export default function ProcessSection({ onOpenSupport }) {
         <p className="text-sm sm:text-base mt-2 max-w-4xl" style={{ color: 'var(--ink-primary)' }}>
           {PROCESS_HEADER.scope}
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a
+            href={PROCESS_HEADER.links.bpmnProcess}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+          >
+            <span>BPMN Proceso (Drive)</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href={PROCESS_HEADER.links.processSheet}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+          >
+            <span>Ficha {PROCESS_HEADER.procCode}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href={PROCESS_HEADER.links.procedure}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+          >
+            <span>Procedimiento {PROCESS_HEADER.prodCode}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
       </div>
 
       {/* Sub-bloque A: Diagrama interactivo de las 7 etapas con bucles de reproceso */}
@@ -451,7 +483,37 @@ export default function ProcessSection({ onOpenSupport }) {
         </div>
       </div>
 
-      {/* Sub-bloque C: Registros, indicadores y acceso a paneles de apoyo del proceso */}
+      {/* Sub-bloque C: Subproceso BPMN de Salidas No Conformes (ISO 9001:2015, ap. 8.7) */}
+      <div className="py-6 hairline-b space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <GitBranch className="w-4 h-4" />
+            <h3 className="text-base sm:text-lg font-bold">{PROCESS_SUBPROCESS.title}</h3>
+            <span className="text-xs"><FormattedText text={PROCESS_SUBPROCESS.isoRef} /></span>
+          </div>
+          <a
+            href={PROCESS_SUBPROCESS.bpmnUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs"
+          >
+            <span>Ver BPMN Subproceso (Drive)</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+        <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
+          {PROCESS_SUBPROCESS.summary}
+        </p>
+        <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
+          {PROCESS_SUBPROCESS.routes.map((route) => (
+            <li key={route} className="p-3 hairline-all" style={{ backgroundColor: 'var(--bg-surface)' }}>
+              {route}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Sub-bloque D: Registros, indicadores y acceso a paneles de apoyo del proceso */}
       <div className="pt-6 flex flex-wrap items-center justify-between gap-4">
         <div className="text-xs sm:text-sm space-y-1.5" style={{ color: 'var(--ink-secondary)' }}>
           <p className="flex flex-wrap items-center gap-1.5">
@@ -471,7 +533,7 @@ export default function ProcessSection({ onOpenSupport }) {
             onClick={() => onOpenSupport('objetivos')}
             className="btn-green inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
-            <span>Objetivos e Indicadores</span>
+            <span>Simular Indicadores FIIN</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
           <button

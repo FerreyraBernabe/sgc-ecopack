@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { FormattedText } from './InlineBadges.jsx';
+import ProcessMapInteractive from './ProcessMapInteractive.jsx';
+import IndicatorsSimulator from './IndicatorsSimulator.jsx';
+import SuppliersPanel from './SuppliersPanel.jsx';
+import { DOC_CODES as C, DOC_URLS as U } from '../data/docCodes.js';
 import {
-  CRITICAL_SUPPLIERS,
   CUSTOMER_SATISFACTION,
   IDENTITY_DATA,
   JOB_ROLES,
   LEGAL_DATA,
   OBJECTIVES_MATRIX,
   PRESENTATION_META,
-  PROCESS_MAP_DATA,
   QUALITY_POLICY,
   RISKS_INITIAL,
   STAKEHOLDERS_DATA,
@@ -26,21 +28,22 @@ const DRAWER_TABS = [
   { id: 'foda', label: 'FODA' },
   { id: 'riesgos', label: 'Riesgos y Oportunidades' },
   { id: 'politica', label: 'Política de Calidad' },
-  { id: 'objetivos', label: 'Objetivos' },
+  { id: 'objetivos', label: 'Objetivos e Indicadores' },
   { id: 'rrhh', label: 'RRHH y Puestos' },
   { id: 'capacitacion', label: 'Capacitación y Clientes' },
   { id: 'proveedores', label: 'Proveedores' },
   { id: 'anexos', label: 'Anexos' },
 ];
 
-export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
+export default function SupportDrawer({ openTab, onSelectTab, onClose, onNavigateSection }) {
   // Estado interactivo de la matriz de riesgos GRIE-SGC-RYO-01
   const [risks, setRisks] = useState(RISKS_INITIAL);
-
-  // Estados del simulador de Proveedores (PROD-COM-SYEP-01)
-  const [provTab, setProvTab] = useState('alta');
-  const [altaScores, setAltaScores] = useState({ cal: 10, pre: 10, mar: 10, amb: 10 });
-  const [evalScores, setEvalScores] = useState({ ent: 10, cal: 10, rec: 0, amb: 10, asi: 10 });
+  // Selector compacto de Partes Interesadas ('all' o índice del actor)
+  const [selectedStakeholder, setSelectedStakeholder] = useState('all');
+  // Selector compacto de Puestos de Trabajo ('all' o código de ficha)
+  const [selectedJobCode, setSelectedJobCode] = useState('all');
+  // Sub-vista en Objetivos e Indicadores ('simulador' | 'matriz')
+  const [objectivesSubTab, setObjectivesSubTab] = useState('simulador');
 
   if (!openTab) return null;
 
@@ -49,17 +52,25 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
     setRisks((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: Number(val) } : r)));
   };
 
-  // Cálculo de Alta de Proveedor (PROD-COM-SYEP-01: 10 pts en al menos 75% de 4 parámetros = >= 3)
-  const altaValues = Object.values(altaScores);
-  const altaMaxCount = altaValues.filter((v) => v === 10).length;
-  const altaPct = Math.round((altaMaxCount / 4) * 100);
-  const altaApproved = altaMaxCount >= 3;
+  const handleGoToActions = () => {
+    onClose();
+    if (onNavigateSection) {
+      onNavigateSection('acciones');
+    } else {
+      const el = document.getElementById('acciones');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
-  // Cálculo de Evaluación Anual de Proveedor (5 criterios con N/A descontado del denominador)
-  const evalArr = Object.values(evalScores);
-  const evalSum = evalArr.reduce((acc, v) => acc + v, 0);
-  const evalMax = evalArr.filter((v) => v > 0).length * 10;
-  const evalPct = evalMax > 0 ? Math.round((evalSum / evalMax) * 1000) / 10 : 0;
+  const visibleStakeholders =
+    selectedStakeholder === 'all'
+      ? STAKEHOLDERS_DATA
+      : STAKEHOLDERS_DATA.filter((st) => st.actor === selectedStakeholder);
+
+  const visibleJobs =
+    selectedJobCode === 'all'
+      ? JOB_ROLES
+      : JOB_ROLES.filter((job) => job.code === selectedJobCode);
 
   return (
     /* Contenedor fijo del panel lateral derecho de respaldos bajo demanda */
@@ -164,36 +175,10 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
             </div>
           )}
 
-          {/* Mapa de Procesos */}
-          {openTab === 'mapa' && (
-            <div className="space-y-5">
-              <div>
-                <h4 className="text-lg font-bold">Mapa de Procesos</h4>
-                <p className="text-xs mt-1" style={{ color: 'var(--ink-muted)' }}>
-                  <FormattedText text="Primer nivel (ISO 9001:2015, Cap. 4: 4.4)" />
-                </p>
-              </div>
-              <div className="space-y-2 pb-4 hairline-b">
-                <p className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>4.1 Procesos Estratégicos</p>
-                {PROCESS_MAP_DATA.strategic.map((p) => (
-                  <p key={p.name}><strong>{p.name}:</strong> {p.desc}</p>
-                ))}
-              </div>
-              <div className="space-y-2 pb-4 hairline-b">
-                <p className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>4.2 Procesos Claves (hasta Almacenamiento)</p>
-                {PROCESS_MAP_DATA.key.map((p) => (
-                  <p key={p.name}><strong>{p.name}:</strong> {p.desc}</p>
-                ))}
-              </div>
-              <div className="space-y-1.5">
-                <p className="text-xs font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>4.3 Procesos de Apoyo</p>
-                <p><strong>Personal propio:</strong> {PROCESS_MAP_DATA.supportInternal.join(', ')}</p>
-                <p><strong>Personal externo:</strong> {PROCESS_MAP_DATA.supportExternal.join(', ')}</p>
-              </div>
-            </div>
-          )}
+          {/* Mapa de Procesos SVG Interactivo (incluye Entrega al cliente + alcance TFI explícito) */}
+          {openTab === 'mapa' && <ProcessMapInteractive />}
 
-          {/* Partes Interesadas */}
+          {/* Partes Interesadas con selector por actor */}
           {openTab === 'partes' && (
             <div className="space-y-4">
               <div>
@@ -202,20 +187,43 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
                   <FormattedText text="ISO 9001:2015 (Cap. 4: 4.2)" />
                 </p>
               </div>
-              <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedStakeholder('all')}
+                  className={`px-2.5 py-1 text-xs cursor-pointer ${
+                    selectedStakeholder === 'all' ? 'btn-green-active' : 'btn-green-soft'
+                  }`}
+                >
+                  Todos ({STAKEHOLDERS_DATA.length})
+                </button>
                 {STAKEHOLDERS_DATA.map((st) => (
+                  <button
+                    key={st.actor}
+                    type="button"
+                    onClick={() => setSelectedStakeholder(st.actor)}
+                    className={`px-2.5 py-1 text-xs cursor-pointer ${
+                      selectedStakeholder === st.actor ? 'btn-green-active' : 'btn-green-soft'
+                    }`}
+                  >
+                    {st.actor}
+                  </button>
+                ))}
+              </div>
+              <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+                {visibleStakeholders.map((st) => (
                   <div key={st.actor} className="py-3 space-y-1 hairline-b">
                     <div className="font-bold text-base" style={{ color: 'var(--ink-primary)' }}>{st.actor}</div>
                     <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>{st.desc}</p>
-                    <p><strong>Expectativas (E):</strong> {st.e}</p>
                     <p><strong>Necesidades (N):</strong> {st.n}</p>
+                    <p><strong>Expectativas (E):</strong> {st.e}</p>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Análisis FODA */}
+          {/* Análisis FODA completo (6 F, 5 O, 6 D, 9 A de pagina1.html) */}
           {openTab === 'foda' && (
             <div className="space-y-4">
               <div>
@@ -240,10 +248,15 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
                       '--foda-border': borderCol,
                     }}
                   >
-                    <h5 className="font-bold text-sm uppercase" style={{ color: 'var(--ink-primary)' }}>{title}</h5>
-                    <ul className="space-y-1 text-xs sm:text-sm">
-                      {items.map((it, idx) => (
-                        <li key={idx}>• {it}</li>
+                    <div className="flex items-center justify-between gap-2">
+                      <h5 className="font-bold text-sm uppercase" style={{ color: 'var(--ink-primary)' }}>{title}</h5>
+                      <span className="text-xs font-mono font-bold" style={{ color: 'var(--ink-muted)' }}>{items.length}</span>
+                    </div>
+                    <ul className="space-y-1.5 text-xs sm:text-sm">
+                      {items.map((it) => (
+                        <li key={it.label}>
+                          <strong>{it.label}:</strong> {it.detail}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -258,8 +271,18 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h4 className="text-lg font-bold">Riesgos y Oportunidades</h4>
-                  <div className="mt-1">
-                    <span className="pill-code text-xs">GRIE-SGC-RYO-01</span>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className="pill-code text-xs">{C.RISKS}</span>
+                    <a
+                      href={U.RISKS}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-bold underline"
+                      style={{ color: 'var(--ink-primary)' }}
+                    >
+                      <span>Abrir Sheets</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </a>
                   </div>
                 </div>
                 <button
@@ -378,48 +401,87 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
             </div>
           )}
 
-          {/* Matriz de Objetivos e Indicadores */}
+          {/* Objetivos e Indicadores (Simulador de 4 FIIN + Matriz IOBJ-SGC-OBJC-01) */}
           {openTab === 'objetivos' && (
-            <div className="space-y-4">
-              <div>
-                <h4 className="text-lg font-bold">Objetivos de Calidad e Indicadores</h4>
-                <p className="text-xs mt-1 flex flex-wrap items-center gap-1.5" style={{ color: 'var(--ink-muted)' }}>
-                  <span className="pill-code">IOBJ-SGC-OBJC-01</span>
-                  <span>y 6 fichas FIIN</span>
-                </p>
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h4 className="text-lg font-bold">Objetivos de Calidad e Indicadores</h4>
+                  <p className="text-xs mt-1 flex flex-wrap items-center gap-1.5" style={{ color: 'var(--ink-muted)' }}>
+                    <span className="pill-code">{C.OBJECTIVES}</span>
+                    <span>y fichas FIIN vigentes</span>
+                  </p>
+                </div>
+                <a
+                  href={U.OBJECTIVES}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-green-soft inline-flex items-center gap-1.5 px-2.5 py-1 text-xs"
+                >
+                  <span>Abrir Matriz Sheets</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
               </div>
-              <table className="w-full text-xs text-left border-collapse">
-                <thead>
-                  <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
-                    <th className="py-2 px-2">Compromiso / Cód.</th>
-                    <th className="py-2 px-2">Objetivo y fórmula</th>
-                    <th className="py-2 px-2">Meta</th>
-                    <th className="py-2 px-2">Frec.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {OBJECTIVES_MATRIX.map((o) => (
-                    <tr key={o.commitment} className="hairline-b">
-                      <td className="py-2 px-2 align-top">
-                        <strong>{o.commitment}</strong>
-                        <div className="text-[11px] mt-1 flex flex-wrap gap-1">
-                          <FormattedText text={o.code} />
-                        </div>
-                      </td>
-                      <td className="py-2 px-2 align-top">
-                        <div>{o.objective}</div>
-                        <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>{o.formula}</div>
-                      </td>
-                      <td className="py-2 px-2 font-bold align-top">{o.target}</td>
-                      <td className="py-2 px-2 align-top">{o.freq}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setObjectivesSubTab('simulador')}
+                  className={`px-3 py-1 text-xs cursor-pointer ${
+                    objectivesSubTab === 'simulador' ? 'btn-green-active' : 'btn-green-soft'
+                  }`}
+                >
+                  Simulador Operativo (4 FIIN)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setObjectivesSubTab('matriz')}
+                  className={`px-3 py-1 text-xs cursor-pointer ${
+                    objectivesSubTab === 'matriz' ? 'btn-green-active' : 'btn-green-soft'
+                  }`}
+                >
+                  Matriz de 6 Compromisos
+                </button>
+              </div>
+
+              {objectivesSubTab === 'simulador' ? (
+                <IndicatorsSimulator onGoToActions={handleGoToActions} />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left border-collapse">
+                    <thead>
+                      <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
+                        <th className="py-2 px-2">Compromiso / Cód.</th>
+                        <th className="py-2 px-2">Objetivo y fórmula</th>
+                        <th className="py-2 px-2">Meta</th>
+                        <th className="py-2 px-2">Frec.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {OBJECTIVES_MATRIX.map((o) => (
+                        <tr key={o.commitment} className="hairline-b">
+                          <td className="py-2 px-2 align-top">
+                            <strong>{o.commitment}</strong>
+                            <div className="text-[11px] mt-1 flex flex-wrap gap-1">
+                              <FormattedText text={o.code} />
+                            </div>
+                          </td>
+                          <td className="py-2 px-2 align-top">
+                            <div>{o.objective}</div>
+                            <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>{o.formula}</div>
+                          </td>
+                          <td className="py-2 px-2 font-bold align-top">{o.target}</td>
+                          <td className="py-2 px-2 align-top">{o.freq}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
-          {/* RRHH y 4 Fichas de Puesto */}
+          {/* RRHH y 4 Fichas de Puesto (con selector rápido por puesto, manteniendo FIPT-RRHH-RPAUD-04) */}
           {openTab === 'rrhh' && (
             <div className="space-y-4">
               <div>
@@ -428,13 +490,54 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
                   <FormattedText text="ISO 9001:2015 (5.3, 7.1.2 y 7.2)" />
                 </p>
               </div>
-              <p className="text-xs">Dotación directa de Producción y Mantenimiento: <strong>6 personas</strong> (1 Encargado, 1 Auxiliar, 4 Operadores en 2 turnos de 8 h) + Responsable del Programa de Auditoría.</p>
-              <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+              <p className="text-xs">
+                Dotación directa de Producción y Mantenimiento: <strong>6 personas</strong> (1 Encargado, 1 Auxiliar, 4 Operadores en 2 turnos de 8 h) + rol designado de <strong>Responsable del Programa de Auditoría</strong> (<span className="pill-code text-[11px]">{C.JOB_RPAUD}</span>).
+              </p>
+
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedJobCode('all')}
+                  className={`px-2.5 py-1 text-xs cursor-pointer ${
+                    selectedJobCode === 'all' ? 'btn-green-active' : 'btn-green-soft'
+                  }`}
+                >
+                  Todos ({JOB_ROLES.length})
+                </button>
                 {JOB_ROLES.map((job) => (
-                  <div key={job.code} className="py-4 space-y-1.5 hairline-b">
+                  <button
+                    key={job.code}
+                    type="button"
+                    onClick={() => setSelectedJobCode(job.code)}
+                    className={`px-2.5 py-1 text-xs cursor-pointer ${
+                      selectedJobCode === job.code ? 'btn-green-active' : 'btn-green-soft'
+                    }`}
+                  >
+                    {job.shortLabel}
+                  </button>
+                ))}
+              </div>
+
+              <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+                {visibleJobs.map((job) => (
+                  <div key={job.code} className="py-4 space-y-2 hairline-b">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h5 className="text-base font-bold">{job.title}</h5>
-                      <span className="pill-code text-xs">{job.code}</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="pill-code text-xs">{job.code}</span>
+                        {job.docUrl && (
+                          <a
+                            href={job.docUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-bold underline"
+                            style={{ color: 'var(--ink-primary)' }}
+                          >
+                            <span>Ficha</span>
+                            <ArrowUpRight className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                     <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>{job.headcount} — Reporta a: {job.reportsTo}</p>
                     <ul className="space-y-1 text-xs sm:text-sm">
@@ -449,197 +552,105 @@ export default function SupportDrawer({ openTab, onSelectTab, onClose }) {
             </div>
           )}
 
-          {/* Satisfacción del Cliente y Plan de Capacitación */}
+          {/* Satisfacción del Cliente y Plan de Capacitación (10 preguntas reales ENC-RRHH-DNCAP-01) */}
           {openTab === 'capacitacion' && (
             <div className="space-y-6">
               <div className="space-y-2 pb-4 hairline-b">
-                <div>
-                  <h4 className="text-lg font-bold">Satisfacción del Cliente</h4>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="pill-code text-xs">{CUSTOMER_SATISFACTION.code}</span>
-                    <span className="text-xs"><FormattedText text={CUSTOMER_SATISFACTION.isoRef} /></span>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-lg font-bold">Satisfacción del Cliente</h4>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className="pill-code text-xs">{CUSTOMER_SATISFACTION.code}</span>
+                      <span className="text-xs"><FormattedText text={CUSTOMER_SATISFACTION.isoRef} /></span>
+                    </div>
                   </div>
+                  <a
+                    href={CUSTOMER_SATISFACTION.docUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs"
+                  >
+                    <span>Abrir Forms</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
                 </div>
                 <p>{CUSTOMER_SATISFACTION.summary}</p>
               </div>
+
               <div className="space-y-3">
-                <div>
-                  <h4 className="text-lg font-bold">Plan de Capacitación</h4>
-                  <p className="text-xs mt-1 flex flex-wrap items-center gap-1.5" style={{ color: 'var(--ink-muted)' }}>
-                    <span>Encuesta</span>
-                    <span className="pill-code">{TRAINING_SURVEY.code}</span>
-                  </p>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-lg font-bold">Plan de Capacitación</h4>
+                    <p className="text-xs mt-1 flex flex-wrap items-center gap-1.5" style={{ color: 'var(--ink-muted)' }}>
+                      <span>Encuesta</span>
+                      <span className="pill-code">{TRAINING_SURVEY.code}</span>
+                      <span>(10 preguntas + puesto de trabajo)</span>
+                    </p>
+                  </div>
+                  <a
+                    href={TRAINING_SURVEY.docUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs"
+                  >
+                    <span>Ver encuesta</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
                 </div>
                 <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  Estructura de encuesta diseñada para relevar brechas y alimentar el Plan Anual (estados: Planificada, Realizada, Cancelada + evaluación de eficacia).
+                  Estructura diseñada para relevar brechas por puesto ({TRAINING_SURVEY.roles.join(', ')}) y alimentar el Plan Anual (estados: Planificada, Realizada, Cancelada + verificación de eficacia).
                 </p>
                 <div>
-                  <p className="font-bold text-xs uppercase mb-1">Preguntas cuantitativas (escala 0 a 4)</p>
-                  <ul className="space-y-1 text-xs sm:text-sm">
-                    {TRAINING_SURVEY.scaleQuestions.map((q, i) => <li key={i}>• {q}</li>)}
-                  </ul>
-                </div>
-                <div>
-                  <p className="font-bold text-xs uppercase mb-1">Preguntas abiertas operativas</p>
-                  <ul className="space-y-1 text-xs sm:text-sm">
-                    {TRAINING_SURVEY.openQuestions.map((q, i) => <li key={i}>• {q}</li>)}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Proveedores Críticos + Simulador exacto PROD-COM-SYEP-01 */}
-          {openTab === 'proveedores' && (
-            <div className="space-y-6">
-              <div className="space-y-3">
-                <div>
-                  <h4 className="text-lg font-bold">Proveedores Críticos</h4>
-                  <p className="text-xs mt-1" style={{ color: 'var(--ink-muted)' }}>
-                    <FormattedText text="ISO 9001:2015 (Cap. 8: 8.4)" />
+                  <p className="font-bold text-xs uppercase mb-1">
+                    1 a 4. Grado de conformidad ({TRAINING_SURVEY.scaleLevels.join(', ')})
                   </p>
+                  <ol className="list-decimal pl-5 space-y-1 text-xs sm:text-sm">
+                    {TRAINING_SURVEY.scaleQuestions.map((q) => <li key={q}>{q}</li>)}
+                  </ol>
                 </div>
-                <table className="w-full text-xs text-left border-collapse">
-                  <thead>
-                    <tr className="hairline-b" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
-                      <th className="py-2 px-2">Insumo / Servicio</th>
-                      <th className="py-2 px-2">Proveedores</th>
-                      <th className="py-2 px-2">Control / Contingencia</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {CRITICAL_SUPPLIERS.map((s) => (
-                      <tr key={s.item} className="hairline-b">
-                        <td className="py-2 px-2 font-bold align-top">{s.item}</td>
-                        <td className="py-2 px-2 align-top">{s.suppliers}</td>
-                        <td className="py-2 px-2 align-top">
-                          <span className="font-semibold"><FormattedText text={s.mode} />:</span> {s.contingency}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Simulador interactivo fiel a PROD-COM-SYEP-01 */}
-              <div className="p-4 hairline-all space-y-4" style={{ backgroundColor: 'var(--bg-page)' }}>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setProvTab('alta')}
-                    className={`px-3 py-1 text-xs cursor-pointer ${provTab === 'alta' ? 'btn-green-active' : 'btn-green-soft'}`}
-                  >
-                    Alta Proveedor Nuevo (≥ 75% con 10 pts)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setProvTab('eval')}
-                    className={`px-3 py-1 text-xs cursor-pointer ${provTab === 'eval' ? 'btn-green-active' : 'btn-green-soft'}`}
-                  >
-                    Evaluación Anual (5 criterios, Sep–Dic)
-                  </button>
+                <div>
+                  <p className="font-bold text-xs uppercase mb-1">5 a 8. Necesidades operativas (preguntas abiertas)</p>
+                  <ol start={5} className="list-decimal pl-5 space-y-1 text-xs sm:text-sm">
+                    {TRAINING_SURVEY.openQuestions.map((q) => <li key={q}>{q}</li>)}
+                  </ol>
                 </div>
-
-                {provTab === 'alta' ? (
-                  <div className="space-y-3">
-                    <p className="text-xs">
-                      Regla <FormattedText text="PROD-COM-SYEP-01" /> (punto 4.1.1): obtiene el alta con 10 puntos en al menos el <strong>75%</strong> de los parámetros (3 de 4).
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      {[
-                        ['cal', '1. Calidad ofrecida'],
-                        ['pre', '2. Precio competente'],
-                        ['mar', '3. Prestigio / trayectoria'],
-                        ['amb', '4. Cumplimiento ambiental / FSC'],
-                      ].map(([key, label]) => (
-                        <label key={key} className="space-y-1 block">
-                          <span className="font-bold block">{label}</span>
-                          <select
-                            value={altaScores[key]}
-                            onChange={(e) => setAltaScores({ ...altaScores, [key]: Number(e.target.value) })}
-                            className="w-full border px-2 py-1"
-                            style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
-                          >
-                            <option value={10}>10 - Cumple</option>
-                            <option value={1}>1 - No cumple</option>
-                          </select>
-                        </label>
-                      ))}
-                    </div>
-                    <div
-                      className="p-3 border text-xs font-bold"
-                      style={{
-                        backgroundColor: altaApproved ? 'var(--ok-bg)' : 'var(--err-bg)',
-                        color: altaApproved ? 'var(--ok-ink)' : 'var(--err-ink)',
-                        borderColor: 'var(--border-strong)',
-                      }}
-                    >
-                      {altaApproved
-                        ? `APROBADO PARA ALTA (${altaMaxCount}/4 con 10 pts = ${altaPct}%)`
-                        : `NO APTO PARA ALTA (${altaMaxCount}/4 con 10 pts = ${altaPct}%, requiere ≥ 75%)`}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <p className="text-xs">Fórmula <strong>(punto 4.1.3)</strong>: (Suma / Máximo aplicable) × 100. Los N/A se excluyen del denominador.</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      {[
-                        ['ent', '1. Tiempo de entrega'],
-                        ['cal', '2. Calidad / servicio'],
-                        ['rec', '3. Respuesta a reclamos'],
-                        ['amb', '4. Cumplimiento ambiental / FSC'],
-                        ['asi', '5. Asistencia técnica'],
-                      ].map(([key, label]) => (
-                        <label key={key} className="space-y-1 block">
-                          <span className="font-bold block">{label}</span>
-                          <select
-                            value={evalScores[key]}
-                            onChange={(e) => setEvalScores({ ...evalScores, [key]: Number(e.target.value) })}
-                            className="w-full border px-2 py-1"
-                            style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
-                          >
-                            <option value={10}>10 - Cumplimiento total</option>
-                            <option value={5}>5 - Cumplimiento parcial</option>
-                            <option value={1}>1 - Incumplimiento</option>
-                            <option value={0}>N/A - No aplica</option>
-                          </select>
-                        </label>
-                      ))}
-                    </div>
-                    <div
-                      className="p-3 border text-xs font-bold"
-                      style={{
-                        backgroundColor: evalPct >= 67 ? 'var(--ok-bg)' : evalPct >= 36 ? 'var(--warn-bg)' : 'var(--err-bg)',
-                        color: evalPct >= 67 ? 'var(--ok-ink)' : evalPct >= 36 ? 'var(--warn-ink)' : 'var(--err-ink)',
-                        borderColor: 'var(--border-strong)',
-                      }}
-                    >
-                      {evalPct >= 67
-                        ? `APROBADO (${evalSum}/${evalMax} = ${evalPct}%) - Emisión continua de OC`
-                        : evalPct >= 36
-                          ? `CONDICIONAL (${evalSum}/${evalMax} = ${evalPct}%) - Plan de mejora (baja tras 2 años)`
-                          : `DESAPROBADO (${evalSum}/${evalMax} = ${evalPct}%) - Plazo 30 días o baja`}
-                    </div>
-                  </div>
-                )}
+                <div>
+                  <p className="font-bold text-xs uppercase mb-1">9 y 10. Evaluación de la encuesta</p>
+                  <ol start={9} className="list-decimal pl-5 space-y-1 text-xs sm:text-sm">
+                    {TRAINING_SURVEY.surveyEvalQuestions.map((q) => <li key={q}>{q}</li>)}
+                  </ol>
+                </div>
               </div>
             </div>
           )}
 
-          {/* Índice de anexos y enlaces placeholders */}
+          {/* Proveedores Críticos + 8 simulados + Simulador PROD-COM-SYEP-01 v01 */}
+          {openTab === 'proveedores' && <SuppliersPanel />}
+
+          {/* Índice de papeles de trabajo con enlaces reales a Google Drive/Docs/Sheets/Forms */}
           {openTab === 'anexos' && (
             <div className="space-y-3">
               <h4 className="text-lg font-bold">Papeles de Trabajo</h4>
               <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                Editá los atributos <code>href</code> en <code>src/data/tfiData.js</code> para vincular tus documentos finales.
+                Todos los códigos y enlaces están centralizados en <code>src/data/docCodes.js</code>.
               </p>
               <table className="w-full text-xs sm:text-sm text-left border-collapse">
                 <tbody>
                   {PRESENTATION_META.docLinks.map((doc) => (
                     <tr key={doc.code} className="hairline-b">
                       <td className="py-2 px-2 whitespace-nowrap"><span className="pill-code text-xs">{doc.code}</span></td>
-                      <td className="py-2 px-2">{doc.label}</td>
-                      <td className="py-2 px-2 text-right font-mono text-xs">{doc.href}</td>
+                      <td className="py-2 px-2"><FormattedText text={doc.label} /></td>
+                      <td className="py-2 px-2 text-right whitespace-nowrap">
+                        <a
+                          href={doc.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-green-soft inline-flex items-center gap-1 px-2 py-0.5 text-xs"
+                        >
+                          <span>Abrir</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </a>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
