@@ -298,7 +298,7 @@ export const INTERVIEWS_SUMMARY = [
     points: [
       'La Dirección reconoce que certificar tiene sentido económico cuando respalda contratos de mayor escala, pero que la disciplina diaria es indispensable.',
       `El TFI cubre exactamente esa brecha: formaliza el proceso de Maples de Huevo (${C.PROCESS_SHEET} / ${C.PROCEDURE}), define responsabilidades, indicadores, auditoría interna (${C.AUDIT_PROGRAM}, ${C.AUDIT_PLAN}, ${C.AUDIT_CHECKLIST}) y acciones correctivas (${C.FINDINGS_FORM}).`,
-      'Además, sienta las bases documentales para centralizar planillas digitales y evolucionar hacia una API de registro y seguimiento.',
+      'Además, sienta las bases documentales para centralizar planillas digitales y acompañar la evaluación de hallazgos con un asistente SGC.',
     ],
   },
 ];

@@ -10,6 +10,7 @@ import FooterSection from './components/FooterSection.jsx';
 import { AUDIT_CHECKLIST_INITIAL, EXTERNAL_FINDINGS_INITIAL } from './data/auditData.js';
 import { FINDINGS_INITIAL } from './data/actionsData.js';
 import { RISKS_INITIAL } from './data/tfiData.js';
+import { askBotpress, closeBotpressChat, initBotpress, subscribeBotpress } from './utils/botpress.js';
 
 // Orden secuencial de las 5 etapas principales para navegación con flechas del teclado
 const STAGE_IDS = ['empresa', 'entrevistas', 'proceso', 'auditoria', 'acciones'];
@@ -64,10 +65,31 @@ export default function App() {
 
   const [selectedFindingCode, setSelectedFindingCode] = useState(() => findings[0]?.code || FINDINGS_INITIAL[0].code);
   const [draftFromAudit, setDraftFromAudit] = useState(null);
+  // Estado del asistente Botpress y aviso contextual breve
+  const [botpressStatus, setBotpressStatus] = useState({ ready: false, error: false, isOpen: false });
+  const [assistantNotice, setAssistantNotice] = useState('');
+  const noticeTimerRef = useRef(null);
 
   // Referencias para encadenar desplazamientos rápidos con flechas sin perder precisión
   const pendingStageRef = useRef(null);
   const pendingVerticalRef = useRef(null);
+
+  // Carga diferida y segura del widget Botpress v5.0 (no rompe si no hay internet)
+  useEffect(() => {
+    const unsubscribe = subscribeBotpress(setBotpressStatus);
+    initBotpress();
+    return () => {
+      unsubscribe();
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
+  // Cierra el chat de Botpress si se abre el panel lateral para evitar superposiciones
+  useEffect(() => {
+    if (supportTab !== null) {
+      closeBotpressChat();
+    }
+  }, [supportTab]);
 
   // Sincroniza el atributo data-theme en <html> y guarda la preferencia
   useEffect(() => {
@@ -174,13 +196,14 @@ export default function App() {
         return;
       }
 
-      if (supportTab !== null) return;
+      if (supportTab !== null || botpressStatus.isOpen) return;
 
       const activeTag = document.activeElement?.tagName;
       if (
         activeTag === 'INPUT' ||
         activeTag === 'TEXTAREA' ||
         activeTag === 'SELECT' ||
+        activeTag === 'IFRAME' ||
         document.activeElement?.isContentEditable
       ) {
         return;
@@ -240,7 +263,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [supportTab]);
+  }, [supportTab, botpressStatus.isOpen]);
 
   // Navega suavemente a una sección compensando la altura de la barra fija
   const handleNavigateSection = (sectionId) => {
@@ -342,6 +365,14 @@ export default function App() {
     }
   };
 
+  // Abre Botpress y envía contexto estructurado del hallazgo / eficacia / cambios SGC
+  const handleAskAssistant = async (promptText) => {
+    const res = await askBotpress(promptText);
+    setAssistantNotice(res.message);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setAssistantNotice(''), 5000);
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Barra fija superior con navegación, selector de fuentes, tema y respaldos */}
@@ -354,6 +385,22 @@ export default function App() {
         onOpenSupport={setSupportTab}
         scrollProgress={scrollProgress}
       />
+
+      {/* Aviso discreto al interactuar con el Asistente SGC (Botpress) */}
+      {assistantNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-4 bottom-4 z-40 max-w-md px-4 py-2.5 text-xs sm:text-sm font-semibold border shadow-md"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--ink-primary)',
+            borderColor: 'var(--green-border)',
+          }}
+        >
+          {assistantNotice}
+        </div>
+      )}
 
       {/* Contenedor principal con los 5 actos de la exposición */}
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 flex-1">
@@ -370,6 +417,7 @@ export default function App() {
           onUpdateExternalFinding={handleUpdateExternalFinding}
           onResetExternalFindings={handleResetExternalFindings}
           onDeriveExternalFinding={handleDeriveExternalFinding}
+          onAskAssistant={handleAskAssistant}
         />
         <CorrectiveActionsSection
           findings={findings}
@@ -382,6 +430,7 @@ export default function App() {
           draftFromAudit={draftFromAudit}
           onClearDraft={() => setDraftFromAudit(null)}
           onOpenSupport={setSupportTab}
+          onAskAssistant={handleAskAssistant}
         />
         <FooterSection onOpenSupport={setSupportTab} />
       </main>

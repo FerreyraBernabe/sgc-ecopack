@@ -94,7 +94,7 @@
 > **Cita textual:** *“Si un cliente grande nos vuelve a exigir ISO 9001, ya sabemos que requiere constancia diaria: hoy nos interesa apoyarnos en herramientas digitales claras y livianas.”*
 - La Dirección reconoce que certificar tiene sentido económico cuando respalda contratos de mayor escala, pero que la disciplina diaria es indispensable.
 - El TFI cubre exactamente esa brecha: formaliza el proceso de Maples de Huevo (`PROC-PYM-PMH-01` / `PROD-PYM-PMH-01`), define responsabilidades, indicadores, auditoría interna (`PROG-SGC-AUDMH-01`, `PLAN-SGC-AUDMH-01`, `LV-SGC-AUDMH-01`) y acciones correctivas (`REG-SGC-HALL-01`).
-- Además, sienta las bases documentales para centralizar planillas digitales y evolucionar hacia una API de registro y seguimiento.
+- Además, sienta las bases documentales para centralizar planillas digitales y acompañar la evaluación de hallazgos con un asistente SGC.
 
 ### 2.2 Partes Interesadas Pertinentes (`ISO 9001:2015 — ap. 4.2`)
 
@@ -291,11 +291,10 @@ En un SGC vivo, no todo hallazgo proviene de la lista de verificación anual. La
 - **Observación (`OBS` — `ap. 6.1 y 10.2`):** 1) Contención preventiva inicial → 2) Análisis de causa potencial → 3) Plan de mitigación → **4) Verificación de control**.
 - **Oportunidad de Mejora (`OPM` — `ap. 10.3`):** 1) Situación actual y beneficio esperado → 2) Análisis de viabilidad (recursos, costo, plazo) → 3) Plan de mejora continua → **4) Verificación de impacto**.
 
-### 5.2 Jerarquización de la Verificación de Eficacia (`ap. 10.2.1 d y 10.2.2`)
-- **Regla fundamental del SGC:** implementar una acción **no cierra** una No Conformidad. Solo se puede cerrar cuando un **verificador independiente de la implementación** comprueba con **evidencia objetiva** y en una **fecha de seguimiento efectiva** que la causa raíz fue eliminada y el desvío no se repitió.
-- **Consecuencias en el ciclo PHVA:**
-  - Si el resultado es **Eficaz**: se autoriza el cierre del hallazgo, se computa en `FIIN-SGC-CEF-01` (meta ≥ 80% en ≤ 45 días) y se actualiza la matriz de riesgos `GRIE-SGC-RYO-01` (cerrando el círculo `Actuar → Planificar`).
-  - Si el resultado es **No eficaz**: el hallazgo **no puede cerrarse**, vuelve automáticamente a **`En tratamiento`** y requiere replantear el análisis de causa raíz y el plan de acción.
+### 5.2 Jerarquización de Bloques 4 y 5 (Verificación de Eficacia y Cambios al SGC) + Asistente SGC (Botpress)
+- **Bloque 4 — Verificación de Eficacia (`ap. 10.2.1 d`):** implementar una acción **no cierra** una No Conformidad. Solo se puede cerrar cuando un **verificador independiente de la implementación** comprueba con **evidencia objetiva** y en una **fecha de seguimiento efectiva** que la causa raíz fue eliminada y el desvío no se repitió. Desde la interfaz se puede consultar al **Asistente SGC (Botpress)** para contrastar si la evidencia cargada resulta suficiente para declarar eficacia.
+- **Bloque 5 — Cambios al SGC, Actualización de Riesgos y Cierre (`ap. 10.2.1 e–f y 10.2.2`):** define si el hallazgo requiere actualizar la matriz de riesgos (`GRIE-SGC-RYO-01`), la documentación operativa (`PROC-PYM-PMH-01` / `PROD-PYM-PMH-01`) o ambos, registra quién autoriza el cierre y su fecha efectiva, y permite consultar al **Asistente SGC** qué riesgos o procedimientos conviene actualizar antes de cerrar el ciclo PHVA (`Actuar → Planificar`).
+- **Regla de cierre automático:** si el resultado es **Eficaz**, se habilita el cierre formal (computando en `FIIN-SGC-CEF-01`, meta ≥ 80% en ≤ 45 días); si es **No eficaz**, el hallazgo vuelve automáticamente a **`En tratamiento`** y requiere replantear el plan de acción.
 
 ### 5.3 Casos reales cargados en `MAT-SGC-RYSH-01`
 
@@ -331,4 +330,4 @@ En un SGC vivo, no todo hallazgo proviene de la lista de verificación anual. La
 
 ## Conclusión Ejecutiva para el Cierre Oral
 
-Implementar **ISO 9001:2015** en **Ecopack S.A.** permitió transformar un proceso real de economía circular en un sistema estandarizado y verificable (fórmula `50/30/20`, controles `250 g húmedo` y `100 g ± 5 g seco`, evaluación de proveedores críticos, auditoría integral bajo `ISO 19011:2018` y cierre con **Verificación de Eficacia**). La enseñanza central para nuestra formación en ingeniería en sistemas es clara: **antes de informatizar o desarrollar una API, es indispensable ordenar procesos, asignar responsables y sostener la disciplina del registro diario.**
+Implementar **ISO 9001:2015** en **Ecopack S.A.** permitió transformar un proceso real de economía circular en un sistema estandarizado y verificable (fórmula `50/30/20`, controles `250 g húmedo` y `100 g ± 5 g seco`, evaluación de proveedores críticos, auditoría integral bajo `ISO 19011:2018` y cierre con **Verificación de Eficacia** y actualización de riesgos). La enseñanza central para nuestra formación en ingeniería en sistemas es clara: **antes de informatizar procesos o incorporar asistentes digitales, es indispensable ordenar procesos, asignar responsables y sostener la disciplina del registro diario.**

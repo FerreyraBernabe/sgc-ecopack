@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
+  Bot,
   CheckCircle2,
   ClipboardList,
   FilePlus2,
   GitCommitHorizontal,
   Plus,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -15,6 +17,18 @@ import {
 import { ACTIONS_DOC_LINKS, DEMO_FINDING_PRESET, FINDING_FLOWS, FINDING_STATUSES } from '../data/actionsData.js';
 import { DOC_CODES as C, FINDING_CODE_PREFIX } from '../data/docCodes.js';
 import { FormattedText } from './InlineBadges.jsx';
+import {
+  buildEfficacyPrompt,
+  buildFindingAnalysisPrompt,
+  buildSgcChangesPrompt,
+} from '../utils/botpress.js';
+
+const SGC_CHANGE_OPTIONS = [
+  'Riesgos y Documentación',
+  'Riesgos y Oportunidades',
+  'Documentación SGC',
+  'No requiere cambios',
+];
 
 const makeNextCode = (type, existingFindings) => {
   const tag = FINDING_FLOWS[type]?.shortTag || 'NC';
@@ -39,6 +53,7 @@ export default function CorrectiveActionsSection({
   draftFromAudit,
   onClearDraft,
   onOpenSupport,
+  onAskAssistant,
 }) {
   // Modo de vista en la parte inferior: 'detalle' (ver ficha completa) | 'nuevo' (cargar nuevo hallazgo)
   const [viewMode, setViewMode] = useState('detalle');
@@ -196,17 +211,24 @@ export default function CorrectiveActionsSection({
   const handleSafeStatusChange = (finding, nextStatus) => {
     if (nextStatus === 'Cerrado' && finding.efficacy !== 'Eficaz') {
       setClosureWarning(
-        `No se puede cerrar ${finding.code} sin Verificación de Eficacia confirmada. Completá el bloque "Verificación de Eficacia" como Eficaz antes de cerrar.`
+        `No se puede cerrar ${finding.code} sin Verificación de Eficacia confirmada. Completá el Bloque 4 como Eficaz antes de cerrar.`
       );
       onSelectFinding(finding.code);
       setViewMode('detalle');
       return;
     }
     setClosureWarning('');
+    if (nextStatus === 'Cerrado' && !finding.closedDate) {
+      onUpdateFindingVerification(finding.code, {
+        status: 'Cerrado',
+        closedDate: new Date().toISOString().slice(0, 10),
+      });
+      return;
+    }
     onUpdateFindingStatus(finding.code, nextStatus);
   };
 
-  // Actualiza verificación de eficacia y sincroniza el estado del hallazgo
+  // Actualiza verificación de eficacia y cambios al SGC sincronizando estado
   const handleVerificationChange = (code, patch) => {
     setClosureWarning('');
     const nextPatch = { ...patch };
@@ -218,28 +240,24 @@ export default function CorrectiveActionsSection({
     onUpdateFindingVerification(code, nextPatch);
   };
 
-  // Estilo semántico de badges de estado según MAT-SGC-RYSH-01
   const getStatusStyle = (status) => {
     if (status === 'Cerrado') return { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' };
     if (status === 'En verificación' || status === 'En tratamiento') return { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' };
     return { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' };
   };
 
-  // Estilo semántico para el resultado de Verificación de Eficacia
   const getEfficacyStyle = (eff) => {
     if (eff === 'Eficaz') return { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' };
     if (eff === 'No eficaz') return { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' };
     return { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' };
   };
 
-  // Estilo de criticidad I x P (1-2 Bajo, 3-4 Medio, 6-9 Alto)
   const getCritLabel = (val) => {
     if (val <= 2) return { text: `${val} - Baja`, style: { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' } };
     if (val <= 4) return { text: `${val} - Media`, style: { backgroundColor: 'var(--warn-bg)', color: 'var(--warn-ink)' } };
     return { text: `${val} - Alta`, style: { backgroundColor: 'var(--err-bg)', color: 'var(--err-ink)' } };
   };
 
-  // Envío del formulario para agregar el nuevo hallazgo a MAT-SGC-RYSH-01
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!formState.code.trim() || !formState.description.trim()) return;
@@ -312,7 +330,10 @@ export default function CorrectiveActionsSection({
       verificationDate: '',
       verificationEvidence: '',
       efficacy: 'Pendiente',
+      sgcChangeScope: 'Riesgos y Oportunidades',
       sgcChanges: `Evaluar actualización de matriz ${C.RISKS}.`,
+      closedBy: 'Dirección / Encargado de Calidad y SGC',
+      closedDate: '',
     };
     onAddFinding(newItem);
     onClearDraft();
@@ -320,39 +341,8 @@ export default function CorrectiveActionsSection({
     setViewMode('detalle');
   };
 
-  // Payload JSON estructurado listo para conectar la futura API de SGC
-  const apiPreviewPayload =
-    viewMode === 'nuevo'
-      ? {
-          code: formState.code,
-          type: formState.type,
-          origin: formState.origin,
-          workflow: formFlow.shortTag,
-          requirement: formState.requirement,
-          criticality: Number(formState.impact) * Number(formState.probability),
-          rootCause: formState.rootCause,
-          actionsCount: formState.actions.filter((a) => a.action.trim()).length,
-          status: formState.status,
-          efficacy: 'Pendiente',
-          plannedVerificationDate: formState.plannedVerificationDate,
-        }
-      : {
-          code: activeFinding.code,
-          type: activeFinding.type,
-          origin: activeFinding.origin,
-          workflow: activeFlow.shortTag,
-          owner: activeFinding.owner,
-          requirement: activeFinding.requirement,
-          criticality: activeFinding.impact * activeFinding.probability,
-          rootCause: activeFinding.rootCause,
-          status: activeFinding.status,
-          efficacy: activeFinding.efficacy,
-          verificationDate: activeFinding.verificationDate || null,
-          verificationEvidence: activeFinding.verificationEvidence || null,
-        };
-
   return (
-    /* Acto 5 (Pilar Central 03): Acciones Correctivas y Verificación de Eficacia (ISO 9001 ap. 10.2 y 10.3) */
+    /* Acto 5 (Pilar Central 03): Acciones Correctivas, Verificación de Eficacia y Cambios al SGC */
     <section id="acciones" className="py-10 hairline-b">
       {/* Banner superior destacado del Pilar 3 en verde de marca */}
       <div
@@ -376,8 +366,9 @@ export default function CorrectiveActionsSection({
         <h2 className="text-3xl sm:text-4xl font-bold">Acciones Correctivas y Verificación de Eficacia</h2>
         <p className="text-sm mt-2 max-w-4xl">
           Flujo diferenciado para <strong>NC</strong>, <strong>OBS</strong> y <strong>OPM</strong> bajo{' '}
-          <FormattedText text="ISO 9001, ap. 10.2" onBrand /> y <FormattedText text="ap. 10.3" onBrand />: ninguna acción
-          se cierra sin <strong>Verificación de Eficacia comprobada</strong> con evidencia objetiva para cerrar el ciclo PHVA.
+          <FormattedText text="ISO 9001, ap. 10.2" onBrand /> y <FormattedText text="ap. 10.3" onBrand /> con apoyo del{' '}
+          <strong>Asistente SGC (Botpress)</strong>: ninguna acción se cierra sin{' '}
+          <strong>Verificación de Eficacia comprobada</strong> y revisión de cambios al SGC.
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
           <a
@@ -567,10 +558,10 @@ export default function CorrectiveActionsSection({
         </div>
       </div>
 
-      {/* Sub-bloque B: Visor detallado con jerarquización de Verificación de Eficacia */}
+      {/* Sub-bloque B: Visor detallado con Bloques 4 y 5 renovados + Asistente Botpress */}
       {viewMode === 'detalle' && activeFinding && (
         <div className="p-5 sm:p-6 hairline-all space-y-6" style={{ backgroundColor: 'var(--bg-surface)' }}>
-          {/* Cabecera del caso seleccionado */}
+          {/* Cabecera del caso seleccionado + botón directo al Asistente SGC */}
           <div className="flex flex-wrap items-start justify-between gap-4 pb-4 hairline-b">
             <div>
               <div className="text-xs font-bold uppercase flex flex-wrap items-center gap-1.5" style={{ color: 'var(--ink-muted)' }}>
@@ -587,6 +578,16 @@ export default function CorrectiveActionsSection({
               </p>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
+              {onAskAssistant && (
+                <button
+                  type="button"
+                  onClick={() => onAskAssistant(buildFindingAnalysisPrompt(activeFinding))}
+                  className="btn-green inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
+                >
+                  <Bot className="w-3.5 h-3.5" />
+                  <span>Evaluar con Asistente SGC</span>
+                </button>
+              )}
               <span className="px-2.5 py-1 text-xs font-bold" style={getEfficacyStyle(activeFinding.efficacy)}>
                 Eficacia: {activeFinding.efficacy}
               </span>
@@ -596,7 +597,7 @@ export default function CorrectiveActionsSection({
             </div>
           </div>
 
-          {/* Banda de flujo diferenciado destacando Paso 4: Verificación de Eficacia */}
+          {/* Banda de flujo diferenciado destacando Verificación de Eficacia */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
             {activeFlow.steps.map((label, i) => {
               const isVerifyStep = i === 3;
@@ -689,95 +690,71 @@ export default function CorrectiveActionsSection({
             </div>
           </div>
 
-          {/* BLOQUE JERARQUIZADO: PASO 4 — VERIFICACIÓN DE EFICACIA Y CIERRE DEL CICLO PHVA */}
-          <div
-            className="p-5 border-2 space-y-4"
-            style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--green-border)' }}
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3 pb-3 hairline-b">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold uppercase"
-                    style={{ backgroundColor: 'var(--green-brand)', color: 'var(--ink-primary)' }}
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Etapa Crítica: Verificación de Eficacia</span>
-                  </span>
-                  <span className="pill-norm text-xs">ISO 9001:2015, ap. 10.2.1 d y 10.2.2</span>
-                </div>
-                <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  Puerta de cierre del Ciclo PHVA (Actuar → Planificar): valida que la causa raíz fue eliminada antes de cerrar el hallazgo y actualizar riesgos.
-                </p>
-              </div>
-              <span className="px-3 py-1 text-xs font-bold uppercase" style={getEfficacyStyle(activeFinding.efficacy)}>
-                {activeFinding.efficacy === 'Eficaz'
-                  ? 'Eficacia verificada'
-                  : activeFinding.efficacy === 'No eficaz'
-                    ? 'No eficaz (reabrir tratamiento)'
-                    : 'Verificación pendiente'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
-              <label className="space-y-1 block">
-                <span className="text-xs font-bold uppercase block">Resultado de eficacia</span>
-                <select
-                  aria-label="Resultado de verificación de eficacia"
-                  value={activeFinding.efficacy}
-                  onChange={(e) =>
-                    handleVerificationChange(activeFinding.code, { efficacy: e.target.value })
-                  }
-                  className="w-full px-2.5 py-1.5 border font-bold cursor-pointer"
-                  style={{ ...getEfficacyStyle(activeFinding.efficacy), borderColor: 'var(--border-strong)' }}
-                >
-                  <option value="Pendiente">Pendiente de verificación</option>
-                  <option value="Eficaz">Eficaz (habilita cierre)</option>
-                  <option value="No eficaz">No eficaz (volver a tratamiento)</option>
-                </select>
-              </label>
-
-              <label className="space-y-1 block">
-                <span className="text-xs font-bold uppercase block">Fecha de seguimiento efectiva</span>
-                <input
-                  type="date"
-                  aria-label="Fecha efectiva de verificación"
-                  value={activeFinding.verificationDate || ''}
-                  onChange={(e) =>
-                    handleVerificationChange(activeFinding.code, { verificationDate: e.target.value })
-                  }
-                  className="w-full px-2.5 py-1.5 border font-mono"
-                  style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
-                />
-                <span className="text-[11px] block" style={{ color: 'var(--ink-muted)' }}>
-                  Prevista: {activeFinding.plannedVerificationDate} — Verificador: {activeFinding.verificationResponsible}
-                </span>
-              </label>
-
-              <div className="space-y-1">
-                <span className="text-xs font-bold uppercase block">Estado de cierre</span>
-                {activeFinding.status === 'Cerrado' ? (
-                  <div className="p-2 border text-xs font-bold inline-flex items-center gap-1.5" style={{ backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)', borderColor: 'var(--border-strong)' }}>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Hallazgo cerrado con eficacia</span>
+          {/* BLOQUES 4 Y 5 RENOVADOS (SIN API): VERIFICACIÓN DE EFICACIA + CAMBIOS AL SGC CON ASISTENTE BOTPRESS */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+            {/* BLOQUE 4: VERIFICACIÓN DE EFICACIA (ISO 9001:2015, ap. 10.2.1 d) */}
+            <div
+              className="lg:col-span-7 p-5 border-2 space-y-4"
+              style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--green-border)' }}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2 pb-3 hairline-b">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold uppercase"
+                      style={{ backgroundColor: 'var(--green-brand)', color: 'var(--ink-primary)' }}
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>4. Verificación de Eficacia</span>
+                    </span>
+                    <span className="pill-norm text-xs">ISO 9001:2015, ap. 10.2.1 d</span>
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={activeFinding.efficacy !== 'Eficaz'}
-                    onClick={() => handleSafeStatusChange(activeFinding, 'Cerrado')}
-                    className="btn-green w-full px-3 py-1.5 text-xs cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                  >
-                    {activeFinding.efficacy === 'Eficaz'
-                      ? 'Confirmar y cerrar hallazgo'
-                      : 'Requiere marcar Eficaz para cerrar'}
-                  </button>
-                )}
+                  <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                    Comprueba con evidencia objetiva que la causa raíz fue eliminada antes de autorizar el cierre.
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 text-xs font-bold uppercase" style={getEfficacyStyle(activeFinding.efficacy)}>
+                  {activeFinding.efficacy}
+                </span>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <label className="space-y-1 block">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <label className="space-y-1 block">
+                  <span className="text-xs font-bold uppercase block">Resultado de eficacia</span>
+                  <select
+                    aria-label="Resultado de verificación de eficacia"
+                    value={activeFinding.efficacy}
+                    onChange={(e) =>
+                      handleVerificationChange(activeFinding.code, { efficacy: e.target.value })
+                    }
+                    className="w-full px-2.5 py-1.5 border font-bold cursor-pointer"
+                    style={{ ...getEfficacyStyle(activeFinding.efficacy), borderColor: 'var(--border-strong)' }}
+                  >
+                    <option value="Pendiente">Pendiente de verificación</option>
+                    <option value="Eficaz">Eficaz (habilita cierre)</option>
+                    <option value="No eficaz">No eficaz (volver a tratamiento)</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 block">
+                  <span className="text-xs font-bold uppercase block">Fecha efectiva de seguimiento</span>
+                  <input
+                    type="date"
+                    aria-label="Fecha efectiva de verificación"
+                    value={activeFinding.verificationDate || ''}
+                    onChange={(e) =>
+                      handleVerificationChange(activeFinding.code, { verificationDate: e.target.value })
+                    }
+                    className="w-full px-2.5 py-1.5 border font-mono"
+                    style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                  />
+                  <span className="text-[11px] block" style={{ color: 'var(--ink-muted)' }}>
+                    Prevista: {activeFinding.plannedVerificationDate} ({activeFinding.verificationResponsible})
+                  </span>
+                </label>
+              </div>
+
+              <label className="space-y-1 block text-xs sm:text-sm">
                 <span className="text-xs font-bold uppercase block">Método y criterio de verificación</span>
                 <textarea
                   rows={2}
@@ -790,11 +767,11 @@ export default function CorrectiveActionsSection({
                 />
               </label>
 
-              <label className="space-y-1 block">
-                <span className="text-xs font-bold uppercase block">Evidencia objetiva de verificación</span>
+              <label className="space-y-1 block text-xs sm:text-sm">
+                <span className="text-xs font-bold uppercase block">Evidencia objetiva verificada</span>
                 <textarea
                   rows={2}
-                  placeholder="Ej. Revisión de 10 turnos sin desvíos, registros firmados en repositorio y entrevista a operadores..."
+                  placeholder="Ej. Revisión documental de fichas firmadas, 10 turnos sin desvíos o inspección física en depósito..."
                   value={activeFinding.verificationEvidence || ''}
                   onChange={(e) =>
                     handleVerificationChange(activeFinding.code, { verificationEvidence: e.target.value })
@@ -803,38 +780,151 @@ export default function CorrectiveActionsSection({
                   style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
                 />
               </label>
-            </div>
 
-            <div className="pt-2 hairline-t flex flex-wrap items-center justify-between gap-2 text-xs" style={{ color: 'var(--ink-secondary)' }}>
-              <p>
-                <strong>Retroalimentación PHVA / Cambios al SGC:</strong>{' '}
-                <FormattedText text={activeFinding.sgcChanges} />
-              </p>
-              {onOpenSupport && (
-                <button
-                  type="button"
-                  onClick={() => onOpenSupport('riesgos')}
-                  className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer shrink-0"
-                >
-                  <span>Actualizar {C.RISKS}</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </button>
+              {onAskAssistant && (
+                <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onAskAssistant(buildEfficacyPrompt(activeFinding))}
+                    className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
+                  >
+                    <Bot className="w-3.5 h-3.5" />
+                    <span>Evaluar eficacia con Asistente SGC</span>
+                  </button>
+                  <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                    Valida suficiencia de la evidencia en Botpress
+                  </span>
+                </div>
               )}
             </div>
-          </div>
 
-          {/* Contrato JSON plegable para no sobrecargar visualmente la ficha */}
-          <details className="pt-2">
-            <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-              Ver contrato JSON para futura API REST
-            </summary>
-            <pre
-              className="mt-2 p-3 text-xs font-mono overflow-x-auto border"
-              style={{ backgroundColor: 'var(--code-bg)', color: 'var(--code-ink)', borderColor: 'var(--border-strong)' }}
+            {/* BLOQUE 5: CAMBIOS AL SGC, RIESGOS Y CIERRE FORMAL (ISO 9001:2015, ap. 10.2.1 e-f y 10.2.2) */}
+            <div
+              className="lg:col-span-5 p-5 hairline-all space-y-4 flex flex-col justify-between"
+              style={{ backgroundColor: 'var(--bg-page)' }}
             >
-              {JSON.stringify(apiPreviewPayload, null, 2)}
-            </pre>
-          </details>
+              <div className="space-y-3">
+                <div className="pb-3 hairline-b space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-bold uppercase"
+                      style={{ backgroundColor: 'var(--green-soft)', color: 'var(--ink-primary)' }}
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>5. Cambios al SGC y Cierre</span>
+                    </span>
+                    <span className="pill-norm text-xs">ap. 10.2.1 e–f</span>
+                  </div>
+                  <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                    Cierra el Ciclo PHVA (Actuar → Planificar) actualizando riesgos y documentación vigente.
+                  </p>
+                </div>
+
+                <label className="space-y-1 block text-xs sm:text-sm">
+                  <span className="text-xs font-bold uppercase block">Impacto en el SGC</span>
+                  <select
+                    aria-label="Impacto de cambios al SGC"
+                    value={activeFinding.sgcChangeScope || SGC_CHANGE_OPTIONS[0]}
+                    onChange={(e) =>
+                      handleVerificationChange(activeFinding.code, { sgcChangeScope: e.target.value })
+                    }
+                    className="w-full px-2.5 py-1.5 border"
+                    style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                  >
+                    {SGC_CHANGE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1 block text-xs sm:text-sm">
+                  <span className="text-xs font-bold uppercase block">Detalle de cambios al SGC / Riesgos</span>
+                  <textarea
+                    rows={3}
+                    value={activeFinding.sgcChanges || ''}
+                    onChange={(e) =>
+                      handleVerificationChange(activeFinding.code, { sgcChanges: e.target.value })
+                    }
+                    className="w-full px-2.5 py-1.5 border"
+                    style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                  />
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <label className="space-y-1 block">
+                    <span className="font-bold uppercase block">Autoriza cierre</span>
+                    <input
+                      type="text"
+                      value={activeFinding.closedBy || ''}
+                      onChange={(e) =>
+                        handleVerificationChange(activeFinding.code, { closedBy: e.target.value })
+                      }
+                      className="w-full px-2 py-1.5 border"
+                      style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                    />
+                  </label>
+                  <label className="space-y-1 block">
+                    <span className="font-bold uppercase block">Fecha de cierre</span>
+                    <input
+                      type="date"
+                      value={activeFinding.closedDate || ''}
+                      onChange={(e) =>
+                        handleVerificationChange(activeFinding.code, { closedDate: e.target.value })
+                      }
+                      className="w-full px-2 py-1.5 border font-mono"
+                      style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--ink-primary)', borderColor: 'var(--border-strong)' }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 pt-3 hairline-t">
+                <div className="flex flex-wrap gap-2">
+                  {onAskAssistant && (
+                    <button
+                      type="button"
+                      onClick={() => onAskAssistant(buildSgcChangesPrompt(activeFinding))}
+                      className="btn-green-soft inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs cursor-pointer"
+                    >
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>Consultar cambios SGC</span>
+                    </button>
+                  )}
+                  {onOpenSupport && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenSupport('riesgos')}
+                      className="btn-green-soft inline-flex items-center gap-1 px-2.5 py-1.5 text-xs cursor-pointer"
+                    >
+                      <span>Actualizar {C.RISKS}</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+
+                {activeFinding.status === 'Cerrado' ? (
+                  <div
+                    className="p-2.5 border text-xs font-bold inline-flex items-center gap-1.5 w-full justify-center"
+                    style={{ backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)', borderColor: 'var(--border-strong)' }}
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Hallazgo cerrado con eficacia comprobada</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={activeFinding.efficacy !== 'Eficaz'}
+                    onClick={() => handleSafeStatusChange(activeFinding, 'Cerrado')}
+                    className="btn-green w-full px-3 py-2 text-xs cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    {activeFinding.efficacy === 'Eficaz'
+                      ? 'Confirmar eficacia y cerrar hallazgo'
+                      : 'Requiere marcar Eficaz en Bloque 4 para cerrar'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -861,14 +951,38 @@ export default function CorrectiveActionsSection({
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={handleLoadDemoPreset}
-              className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Cargar ejemplo: Peso húmedo 272 g</span>
-            </button>
+            <div className="flex flex-wrap gap-2">
+              {onAskAssistant && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAskAssistant(
+                      buildFindingAnalysisPrompt({
+                        code: formState.code,
+                        type: formState.type,
+                        origin: formState.origin,
+                        requirement: formState.requirement,
+                        description: formState.description || formState.brief || 'Nuevo hallazgo en carga',
+                        evidence: formState.evidence || 'Pendiente de completar',
+                        rootCause: formState.rootCause,
+                      })
+                    )
+                  }
+                  className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs cursor-pointer"
+                >
+                  <Bot className="w-3.5 h-3.5" />
+                  <span>Consultar Asistente SGC</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleLoadDemoPreset}
+                className="btn-green-soft inline-flex items-center gap-1.5 px-3 py-1 text-xs cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Cargar ejemplo: Peso húmedo 272 g</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">

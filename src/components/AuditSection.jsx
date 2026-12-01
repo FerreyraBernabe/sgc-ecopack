@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Bot,
   CalendarCheck2,
   ClipboardCheck,
   Plus,
@@ -23,6 +24,7 @@ import {
 } from '../data/auditData.js';
 import { FormattedText } from './InlineBadges.jsx';
 import { DOC_CODES as C } from '../data/docCodes.js';
+import { buildExternalFindingPrompt } from '../utils/botpress.js';
 
 export default function AuditSection({
   checklist,
@@ -34,6 +36,7 @@ export default function AuditSection({
   onUpdateExternalFinding,
   onResetExternalFindings,
   onDeriveExternalFinding,
+  onAskAssistant,
 }) {
   // Pestaña activa dentro del bloque de Auditoría Interna: 'programa' | 'plan' | 'checklist' | 'externos'
   const [activeTab, setActiveTab] = useState('programa');
@@ -785,20 +788,33 @@ export default function AuditSection({
                         </select>
                       </td>
                       <td className="py-2.5 px-3 text-right align-top whitespace-nowrap">
-                        {canDerive ? (
-                          <button
-                            type="button"
-                            onClick={() => onDeriveExternalFinding(item)}
-                            className="btn-green inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
-                          >
-                            <span>Derivar</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </button>
-                        ) : (
-                          <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                            {item.evaluationStatus === 'Pendiente de evaluación' ? 'Evaluar primero' : 'Sin derivación'}
-                          </span>
-                        )}
+                        <div className="inline-flex flex-col sm:flex-row items-end sm:items-center justify-end gap-1.5">
+                          {onAskAssistant && (
+                            <button
+                              type="button"
+                              onClick={() => onAskAssistant(buildExternalFindingPrompt(item))}
+                              className="btn-green-soft inline-flex items-center gap-1 px-2 py-1 text-xs cursor-pointer"
+                              title="Enviar este hallazgo al Asistente SGC (Botpress) para sugerir clasificación"
+                            >
+                              <Bot className="w-3.5 h-3.5" />
+                              <span>Asistente</span>
+                            </button>
+                          )}
+                          {canDerive ? (
+                            <button
+                              type="button"
+                              onClick={() => onDeriveExternalFinding(item)}
+                              className="btn-green inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
+                            >
+                              <span>Derivar</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </button>
+                          ) : (
+                            <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                              {item.evaluationStatus === 'Pendiente de evaluación' ? 'Evaluar primero' : 'Sin derivación'}
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

@@ -108,7 +108,10 @@ export const FINDINGS_INITIAL = [
     verificationDate: '',
     verificationEvidence: '',
     efficacy: 'Pendiente',
+    sgcChangeScope: 'Riesgos y Documentación',
     sgcChanges: 'Riesgos y oportunidades / SGC: incorporar riesgo de ausencia o desactualización documental y formalizar control de información documentada.',
+    closedBy: 'Dirección / Encargado de Calidad y SGC',
+    closedDate: '',
   },
   {
     code: C.FINDING_OBS_01,
@@ -158,7 +161,10 @@ export const FINDINGS_INITIAL = [
     verificationDate: '',
     verificationEvidence: '',
     efficacy: 'Pendiente',
+    sgcChangeScope: 'Riesgos y Documentación',
     sgcChanges: 'SGC / Riesgos: incorporar etiquetado al procedimiento productivo y contemplar el riesgo de pérdida de trazabilidad.',
+    closedBy: 'Dirección / Encargado de Calidad y SGC',
+    closedDate: '',
   },
 ];
 

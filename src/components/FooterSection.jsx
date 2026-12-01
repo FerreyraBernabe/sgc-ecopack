@@ -26,9 +26,9 @@ export default function FooterSection({ onOpenSupport }) {
             programa de auditoría integral bajo <FormattedText text="ISO 19011:2018" /> y trazabilidad de acciones correctivas.
           </p>
           <p>
-            El proyecto deja una enseñanza clave para nuestra formación en sistemas: <strong>antes de informatizar o
-            desarrollar una API</strong>, es indispensable ordenar procesos, definir responsables y sostener la disciplina
-            del registro diario.
+            El proyecto deja una enseñanza clave para nuestra formación en sistemas: <strong>antes de informatizar
+            procesos o incorporar asistentes digitales</strong>, es indispensable ordenar procesos, definir responsables
+            y sostener la disciplina del registro diario.
           </p>
           <div className="pt-2">
             <button
